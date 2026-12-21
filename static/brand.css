@@ -45,3 +45,57 @@
   .brand.brand-mark .brand-main { font-size: 18px; }
   .brand.brand-mark .brand-sub { font-size: 8px; }
 }
+
+/* Final header lockup: emblem and wordmark stay side by side */
+.topbar .brand.brand-mark {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+.topbar .brand.brand-mark .brand-icon {
+  display: block !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  object-fit: cover !important;
+  border-radius: 9px !important;
+  overflow: hidden !important;
+}
+.topbar .brand.brand-mark .brand-copy {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+.topbar .brand.brand-mark span,
+.topbar .brand.brand-mark .brand-main,
+.topbar .brand.brand-mark .brand-sub {
+  margin: 0 !important;
+}
+@media (max-width: 480px) {
+  .topbar .brand.brand-mark .brand-icon {
+    flex-basis: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    border-radius: 8px !important;
+  }
+}
