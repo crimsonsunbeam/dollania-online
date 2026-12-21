@@ -242,33 +242,79 @@ def close_db(_error=None):
 
 
 def issue_captcha():
-    """Create a one-use arithmetic challenge; answers stay in the database, not the cookie."""
-    import secrets
+    """Create a one-use image CAPTCHA; only a digest of its answer is stored."""
     import hashlib
-    import random
-    left = random.randint(2, 9)
-    right = random.randint(2, 9)
-    operator = random.choice(("+", "−"))
-    answer = left + right if operator == "+" else left - right
+    import secrets
+
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    answer = "".join(secrets.choice(alphabet) for _ in range(5))
     token = secrets.token_urlsafe(24)
-    digest = hashlib.sha256((token + ":" + str(answer)).encode("utf-8")).hexdigest()
+    digest = hashlib.sha256((token + ":" + answer).encode("utf-8")).hexdigest()
     get_db().execute(
         "INSERT INTO captcha_challenges (token, answer_hash, expires_at) VALUES (?,?,?)",
         (token, digest, datetime.now(timezone.utc).timestamp() + 600)
     )
     get_db().commit()
     session["captcha_token"] = token
-    session["captcha_prompt"] = f"{left} {operator} {right} = ?"
-    return session["captcha_prompt"]
+    session["captcha_code"] = answer
+    return answer
+
+
+@app.get("/captcha.png")
+def captcha_image():
+    """Render the current session's CAPTCHA as a noisy PNG image."""
+    import random
+
+    token = session.get("captcha_token")
+    code = session.get("captcha_code")
+    if not token or not code:
+        abort(404)
+
+    width, height = 220, 76
+    image = Image.new("RGB", (width, height), (239, 242, 238))
+    draw = ImageDraw.Draw(image)
+
+    for _ in range(8):
+        points = [(random.randint(0, width), random.randint(0, height)) for _ in range(4)]
+        draw.line(points, fill=(random.randint(95, 175), random.randint(105, 175), random.randint(115, 185)), width=random.randint(1, 2))
+    for _ in range(95):
+        x, y = random.randrange(width), random.randrange(height)
+        shade = random.randint(120, 205)
+        draw.ellipse((x, y, x + 1, y + 1), fill=(shade, shade, shade))
+
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 35)
+    except OSError:
+        font = ImageFont.load_default(size=35)
+
+    x = 20
+    for character in code:
+        glyph = Image.new("RGBA", (48, 54), (0, 0, 0, 0))
+        glyph_draw = ImageDraw.Draw(glyph)
+        glyph_draw.text((5, 3), character, font=font, fill=(random.randint(15, 65), random.randint(25, 80), random.randint(45, 100), 255), stroke_width=1)
+        glyph = glyph.rotate(random.randint(-19, 19), resample=Image.Resampling.BICUBIC, expand=False)
+        image.paste(glyph, (x, random.randint(7, 15)), glyph)
+        x += 38
+
+    output = BytesIO()
+    image.save(output, format="PNG", optimize=True)
+    output.seek(0)
+    response = send_file(output, mimetype="image/png", max_age=0)
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 def verify_captcha(submitted_answer):
     import hashlib
     import hmac
+
     token = session.pop("captcha_token", None)
-    session.pop("captcha_prompt", None)
+    session.pop("captcha_code", None)
     if not token:
         return False
+
     row = get_db().execute(
         "SELECT answer_hash, expires_at FROM captcha_challenges WHERE token=?", (token,)
     ).fetchone()
@@ -276,10 +322,10 @@ def verify_captcha(submitted_answer):
     get_db().commit()
     if not row or row["expires_at"] < datetime.now(timezone.utc).timestamp():
         return False
-    answer = (submitted_answer or "").strip()
+
+    answer = (submitted_answer or "").strip().upper()
     digest = hashlib.sha256((token + ":" + answer).encode("utf-8")).hexdigest()
     return hmac.compare_digest(digest, row["answer_hash"])
-
 
 
 def init_db():
