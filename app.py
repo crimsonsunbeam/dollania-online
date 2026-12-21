@@ -17,6 +17,87 @@ if not TURSO_DATABASE_URL or not TURSO_AUTH_TOKEN:
     raise RuntimeError("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required.")
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 + 256 * 1024
 
+TRANSLATIONS = {
+    "ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО": "UNITED VIRTUAL STATE",
+    "ГРАЖДАНИН ДОЛЛАНИИ": "CITIZEN OF DOLLANIA",
+    "Мой профиль": "My profile",
+    "Выйти": "Log out",
+    "Граждане": "Citizens",
+    "Государственная казна (DVCU)": "State treasury (DVCU)",
+    "Ваш баланс (DVCU)": "Your balance (DVCU)",
+    "Благополучие": "Well-being",
+    "ОБЩЕНИЕ ГРАЖДАН": "CITIZEN COMMUNITY",
+    "Общий чат Доллании": "Dollania public chat",
+    "Общайтесь с другими гражданами в реальном времени.": "Chat with other citizens in real time.",
+    "Открыть чат →": "Open chat",
+    "ГОСУДАРСТВО": "STATE",
+    "Основы страны": "About the state",
+    "● Действует": "● Active",
+    "Доллания — единое виртуальное государство. Здесь граждане смогут участвовать в общественной жизни, развивать экономику и влиять на будущее страны.": "Dollania is a unified virtual state. Citizens can participate in public life, develop the economy, and shape the country's future.",
+    "Ваш статус": "Your status",
+    "Дата регистрации": "Registration date",
+    "ИНФОРМАЦИЯ": "INFORMATION",
+    "Новости страны": "National news",
+    "ЗАКОНОДАТЕЛЬСТВО": "LEGISLATION",
+    "Законы Доллании": "Laws of Dollania",
+    "ОБЩЕСТВО": "COMMUNITY",
+    "Новые граждане": "New citizens",
+    "Главная": "Home",
+    "Чат": "Chat",
+    "Профиль": "Profile",
+    "Настройки": "Settings",
+    "Основная навигация": "Main navigation",
+    "Цифровая жизнь единого государства": "The digital life of a united state",
+    "← На главную": "← Home",
+    "Здесь все граждане могут общаться друг с другом.": "All citizens can chat with each other here.",
+    "● Общий чат": "● Public chat",
+    "Пока сообщений нет. Начните разговор!": "No messages yet. Start a conversation!",
+    "Напишите сообщение...": "Write a message...",
+    "До 500 символов": "Up to 500 characters",
+    "Отправить": "Send",
+    "Статус": "Status",
+    "На счету": "Balance",
+    "Последняя активность": "Last active",
+    "Неизвестно": "Unknown",
+    "Редактировать профиль": "Edit profile",
+    "Этот гражданин пока ничего не рассказал о себе.": "This citizen hasn't shared anything about themselves yet.",
+    "ЛИЧНЫЙ КАБИНЕТ": "ACCOUNT",
+    "Редактирование профиля": "Edit profile",
+    "Измените логин, имя, описание и аватар.": "Change your username, name, bio, and avatar.",
+    "Логин": "Username",
+    "Имя": "Name",
+    "О себе": "About me",
+    "Аватар (PNG, JPG, WEBP или GIF, до 2 МБ)": "Avatar (PNG, JPG, WEBP, or GIF, up to 2 MB)",
+    "Удалить текущий аватар": "Remove current avatar",
+    "Сохранить профиль": "Save profile",
+    "← Вернуться в профиль": "← Back to profile",
+    "3–24 символа: латинские буквы, цифры и _.": "3–24 characters: Latin letters, numbers, and _.",
+    "Расскажите о себе (до 300 символов)": "Tell us about yourself (up to 300 characters)",
+    "Регистрация": "Register",
+    "Вход": "Sign in",
+    "Станьте гражданином": "Become a citizen",
+    "С возвращением": "Welcome back",
+    "Создайте аккаунт, чтобы начать свою историю в Доллании.": "Create an account to begin your story in Dollania.",
+    "Войдите по логину или электронной почте.": "Sign in with your username or email.",
+    "Ваше имя": "Your name",
+    "Только латинские буквы, цифры и _": "Latin letters, numbers, and _ only",
+    "Электронная почта": "Email address",
+    "Пароль": "Password",
+    "Повторите пароль": "Confirm password",
+    "Как вас будут видеть граждане": "How other citizens will see you",
+    "Например, citizen_01": "For example, citizen_01",
+    "Не менее 8 символов": "At least 8 characters",
+    "Введите пароль ещё раз": "Enter your password again",
+    "Зарегистрироваться": "Create account",
+    "Логин или электронная почта": "Username or email",
+    "Ваш логин или name@example.com": "Your username or name@example.com",
+    "Ваш пароль": "Your password",
+    "Войти": "Sign in",
+    "Уже есть аккаунт?": "Already have an account?",
+    "Ещё нет аккаунта?": "Don't have an account?",
+    "ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства": "DOLLANIA ONLINE · The digital life of a united state"
+}
+
 
 class DBRow(dict):
     pass
@@ -92,6 +173,8 @@ def init_db():
     user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()}
     if "last_activity" not in user_columns:
         db.execute("ALTER TABLE users ADD COLUMN last_activity TEXT")
+    if "language" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN language TEXT NOT NULL DEFAULT 'ru'")
 
     db.execute("""
     CREATE TABLE IF NOT EXISTS state (
@@ -174,7 +257,7 @@ def login_required(view):
 def current_user():
     if session.get("user_id"):
         return get_db().execute(
-            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at FROM users WHERE id=?",
+            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at, language FROM users WHERE id=?",
             (session["user_id"],)
         ).fetchone()
     return None
@@ -182,7 +265,11 @@ def current_user():
 
 @app.context_processor
 def inject_user():
-    return {"current_user": current_user()}
+    user = current_user()
+    language = user["language"] if user and user.get("language") in ("ru", "en") else "ru"
+    def translate(value):
+        return TRANSLATIONS.get(value, value) if language == "en" else value
+    return {"current_user": user, "language": language, "tr": translate}
 
 
 @app.get("/")
@@ -263,6 +350,20 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("register"))
+
+
+@app.route("/settings", methods=["GET", "POST"])
+@login_required
+def settings():
+    if request.method == "POST":
+        language = request.form.get("language", "ru")
+        if language not in ("ru", "en"):
+            language = "ru"
+        get_db().execute("UPDATE users SET language=? WHERE id=?", (language, session["user_id"]))
+        get_db().commit()
+        flash("Язык сохранён." if language == "ru" else "Language saved.")
+        return redirect(url_for("settings"))
+    return render_template("settings.html")
 
 
 @app.get("/dashboard")
