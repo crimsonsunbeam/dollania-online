@@ -36,6 +36,8 @@
       </label>
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
+        <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
+        <span class="captcha-refresh-status" aria-live="polite"></span>
         <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
         <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
@@ -49,6 +51,8 @@
       </label>
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
+        <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
+        <span class="captcha-refresh-status" aria-live="polite"></span>
         <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
         <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
@@ -61,5 +65,29 @@
   </p>
   <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
-<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><script src="/static/pwa.js" defer></script></body>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>
+lucide.createIcons();
+document.querySelectorAll(".captcha-refresh").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const card = button.closest(".captcha-label");
+    const image = card.querySelector(".captcha-image");
+    const answer = card.querySelector('input[name="captcha_answer"]');
+    const status = card.querySelector(".captcha-refresh-status");
+    button.disabled = true;
+    status.textContent = "";
+    try {
+      const response = await fetch("/captcha/refresh", {method: "POST", headers: {"Accept": "application/json"}});
+      if (!response.ok) throw new Error("refresh failed");
+      const data = await response.json();
+      image.src = data.image_url;
+      answer.value = "";
+      answer.focus();
+    } catch (_) {
+      status.textContent = "{{ tr('Не удалось обновить изображение. Попробуйте ещё раз.') }}";
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+</script><script src="/static/pwa.js" defer></script></body>
 </html>
