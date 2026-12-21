@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ person.name or person.username }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="/dashboard">ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard">← На главную</a></div></header>
+<main class="container profile-container"><section class="panel profile-card">
+<div class="profile-avatar-wrap">{% if person.avatar_mime %}<img class="profile-avatar" src="{{ url_for('avatar', username=person.username) }}" alt="Аватар {{ person.username }}">{% else %}<div class="profile-avatar profile-avatar-fallback">{{ (person.name or person.username)[0]|upper }}</div>{% endif %}</div>
+<div class="profile-main"><p class="eyebrow">ГРАЖДАНИН ДОЛЛАНИИ</p><h1>{{ person.name or person.username }}</h1><p class="profile-username">@{{ person.username }}</p><p class="profile-bio">{{ person.bio or 'Этот гражданин пока ничего не рассказал о себе.' }}</p>
+{% if is_owner %}<a class="profile-edit" href="{{ url_for('edit_profile') }}">Редактировать профиль</a>{% endif %}</div>
+</section>
+<section class="stats profile-stats"><article><span>Статус</span><strong class="profile-stat-text">{{ person.role|capitalize }}</strong></article><article><span>На счету</span><strong>{{ "{:,}".format(person.balance).replace(",", " ") }} <small>DVCU</small></strong></article><article><span>Благополучие</span><strong>{{ person.happiness }}<small>/100</small></strong></article><article><span>С нами с</span><strong class="profile-stat-text">{{ person.created_at[:10] }}</strong></article></section>
+</main></body></html>
