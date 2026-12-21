@@ -115,6 +115,15 @@ def init_db():
       created_at TEXT NOT NULL
     )
     """)
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_created ON chat_messages (id DESC)")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
     db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING")
@@ -271,13 +280,18 @@ def edit_profile():
     person = db.execute("SELECT id, username, name, bio FROM users WHERE id=?", (session["user_id"],)).fetchone()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
+        username = request.form.get("username", "").strip()
         bio = request.form.get("bio", "").strip()
         avatar = request.files.get("avatar")
         remove_avatar = request.form.get("remove_avatar") == "1"
         if not name or len(name) > 50:
             flash("Имя обязательно и должно быть не длиннее 50 символов.")
+        elif not re.fullmatch(r"[A-Za-z0-9_]{3,24}", username):
+            flash("Логин должен содержать 3–24 символа: латинские буквы, цифры и _.")
         elif len(bio) > 300:
             flash("Описание профиля не должно превышать 300 символов.")
+        elif db.execute("SELECT id FROM users WHERE LOWER(username)=LOWER(?) AND id<>?", (username, session["user_id"])).fetchone():
+            flash("Этот логин уже занят. Выберите другой.")
         else:
             avatar_data = None
             avatar_mime = None
@@ -297,15 +311,60 @@ def edit_profile():
                     flash("Загрузите изображение в формате PNG, JPG, WEBP или GIF.")
                     return render_template("edit_profile.html", person=person)
             if avatar_data is not None:
-                db.execute("UPDATE users SET name=?, bio=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, bio, avatar_data, avatar_mime, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, username, bio, avatar_data, avatar_mime, session["user_id"]))
             elif remove_avatar:
-                db.execute("UPDATE users SET name=?, bio=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, username, bio, session["user_id"]))
             else:
-                db.execute("UPDATE users SET name=?, bio=? WHERE id=?", (name, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=? WHERE id=?", (name, username, bio, session["user_id"]))
             db.commit()
             flash("Профиль обновлён.")
-            return redirect(url_for("profile", username=person["username"]))
+            return redirect(url_for("profile", username=username))
     return render_template("edit_profile.html", person=person)
+
+
+
+@app.route("/chat", methods=["GET", "POST"])
+@login_required
+def chat():
+    db = get_db()
+    if request.method == "POST":
+        message = request.form.get("message", "").strip()
+        if not message:
+            flash("Напишите сообщение перед отправкой.")
+        elif len(message) > 500:
+            flash("Сообщение не должно превышать 500 символов.")
+        else:
+            db.execute(
+                "INSERT INTO chat_messages (user_id, message, created_at) VALUES (?,?,?)",
+                (session["user_id"], message, datetime.now(timezone.utc).isoformat())
+            )
+            db.commit()
+            return redirect(url_for("chat"))
+    messages = db.execute("""
+        SELECT chat_messages.id, chat_messages.message, chat_messages.created_at,
+               users.username, users.name
+        FROM chat_messages JOIN users ON users.id = chat_messages.user_id
+        ORDER BY chat_messages.id DESC LIMIT 100
+    """).fetchall()
+    messages.reverse()
+    return render_template("chat.html", messages=messages)
+
+
+@app.get("/chat/messages")
+@login_required
+def chat_messages():
+    after_id = request.args.get("after", "0")
+    try:
+        after_id = max(0, int(after_id))
+    except (TypeError, ValueError):
+        after_id = 0
+    messages = get_db().execute("""
+        SELECT chat_messages.id, chat_messages.message, chat_messages.created_at,
+               users.username, users.name
+        FROM chat_messages JOIN users ON users.id = chat_messages.user_id
+        WHERE chat_messages.id > ? ORDER BY chat_messages.id ASC LIMIT 100
+    """, (after_id,)).fetchall()
+    return jsonify([dict(message) for message in messages])
 
 
 @app.get("/avatar/<username>")
