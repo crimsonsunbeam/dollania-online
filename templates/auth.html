@@ -34,7 +34,6 @@
       <label><i data-lucide="lock-keyhole"></i> {{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
-      <p class="switch"><a href="{{ url_for('forgot_password') }}">{{ tr('Забыли пароль?') }}</a></p>
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
         <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
@@ -50,6 +49,7 @@
       <label>{{ tr("Пароль") }}
         <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
       </label>
+      <p class="switch"><a href="{{ url_for('forgot_password') }}">{{ tr('Забыли пароль?') }}</a></p>
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
         <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
