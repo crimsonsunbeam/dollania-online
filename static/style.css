@@ -111,3 +111,10 @@ input,textarea,select,button{max-width:100%;font-size:16px}
  .bottom-nav-item{padding-inline:3px;font-size:9px}
 }
 @media(hover:none){button,.bottom-nav-item,.profile-edit{min-height:44px}}
+
+
+/* Progressive Web App install control */
+.pwa-install-button{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));z-index:1000;border:1px solid #f3d18c;border-radius:999px;padding:12px 17px;background:#e5bd70;color:#17130c;font:800 12px Manrope,Arial,sans-serif;box-shadow:0 8px 28px #0008;cursor:pointer}
+.pwa-install-button[hidden]{display:none}
+@media(min-width:900px){.pwa-install-button{bottom:24px;right:24px}}
+@media(max-width:480px){.pwa-install-button{font-size:11px;padding:11px 14px;bottom:calc(78px + env(safe-area-inset-bottom))}}
