@@ -106,7 +106,7 @@ TRANSLATIONS = {
     "Ответ на пример": "CAPTCHA answer",
     "Введите символы с картинки": "Enter the characters shown in the image",
     "Изображение проверки безопасности": "Security verification image",
-    "Решите пример, чтобы подтвердить, что вы не робот.": "Enter the characters in the image to verify that you are human.",
+    "Введите символы с изображения, чтобы подтвердить, что вы не робот.": "Enter the characters in the image to verify that you are human.",
     "Проверка не пройдена. Решите пример ещё раз.": "Verification failed. Please try the image again.",
     "Уже есть аккаунт?": "Already have an account?",
     "Ещё нет аккаунта?": "Don't have an account?",
