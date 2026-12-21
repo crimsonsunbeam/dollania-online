@@ -1,0 +1,12 @@
+{
+  "name": "dollania-vk-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private VK API bridge for a personal VK page",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
