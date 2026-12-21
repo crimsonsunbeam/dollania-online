@@ -248,6 +248,10 @@ def issue_captcha():
     import hashlib
     import secrets
 
+    previous_token = session.get("captcha_token")
+    if previous_token:
+        get_db().execute("DELETE FROM captcha_challenges WHERE token=?", (previous_token,))
+
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     answer = "".join(secrets.choice(alphabet) for _ in range(5))
     token = secrets.token_urlsafe(24)
@@ -310,6 +314,18 @@ def captcha_image():
     response.headers["Pragma"] = "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+@app.post("/captcha/refresh")
+def refresh_captcha():
+    """Issue a fresh CAPTCHA for the current session."""
+    import secrets
+
+    issue_captcha()
+    return jsonify({
+        "image_url": url_for("captcha_image") + "?v=" + secrets.token_urlsafe(8),
+        "expires_in": 600
+    })
 
 
 def verify_captcha(submitted_answer):
