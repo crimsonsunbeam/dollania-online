@@ -6,7 +6,7 @@
 <div class="chat-messages" id="chatMessages" aria-live="polite">
 {% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}">
 <a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a>
-<div class="chat-message-content"><div class="chat-message-head"><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }} <small>@{{ item.username }}</small></a><time>{{ item.created_at|dollania_date(true) }}</time></div>
+<div class="chat-message-content"><div class="chat-message-head"><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a><time>{{ item.created_at|dollania_date(true) }}</time></div>
 {% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
 </div>
 <form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName"></div></form>
@@ -32,7 +32,6 @@
         const head = document.createElement('div'); head.className = 'chat-message-head';
         const link = document.createElement('a'); link.className = 'chat-author'; link.href = '/profile/' + encodeURIComponent(item.username);
         link.textContent = item.name || item.username;
-        const username = document.createElement('small'); username.textContent = '@' + item.username; link.append(username);
         const time = document.createElement('time'); time.textContent = item.created_at_display || (item.created_at || '').slice(0,16).replace('T',' ');
         head.append(link,time); content.append(head);
         if (item.message) { const body = document.createElement('p'); body.textContent = item.message; content.append(body); }
