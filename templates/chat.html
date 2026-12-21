@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Общий чат — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="/dashboard">ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard">← На главную</a></div></header>
+<main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><p class="eyebrow">ОБЩЕСТВО</p><h1>Общий чат Доллании</h1><p class="chat-subtitle">Здесь все граждане могут общаться друг с другом.</p></div><span class="status">● Общий чат</span></div>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+<div class="chat-messages" id="chatMessages" aria-live="polite">
+{% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}"><div class="chat-message-head"><a href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }} <span>@{{ item.username }}</span></a><time>{{ item.created_at[:16].replace('T',' ') }}</time></div><p>{{ item.message }}</p></article>{% else %}<p class="chat-empty" id="chatEmpty">Пока сообщений нет. Начните разговор!</p>{% endfor %}
+</div>
+<form class="chat-form" method="post"><textarea name="message" maxlength="500" rows="3" placeholder="Напишите сообщение..." required></textarea><div class="chat-form-bottom"><small>До 500 символов</small><button class="primary" type="submit">Отправить</button></div></form>
+</section></main>
+<script>
+(() => {
+  const box = document.getElementById('chatMessages');
+  let lastId = Math.max(0, ...Array.from(box.querySelectorAll('[data-message-id]')).map(el => Number(el.dataset.messageId)));
+  async function poll() {
+    try {
+      const response = await fetch('/chat/messages?after=' + lastId, {headers: {'Accept': 'application/json'}});
+      if (!response.ok) return;
+      const items = await response.json();
+      for (const item of items) {
+        const article = document.createElement('article');
+        article.className = 'chat-message';
+        article.dataset.messageId = item.id;
+        const head = document.createElement('div');
+        head.className = 'chat-message-head';
+        const link = document.createElement('a');
+        link.href = '/profile/' + encodeURIComponent(item.username);
+        link.textContent = (item.name || item.username) + ' @' + item.username;
+        const time = document.createElement('time');
+        time.textContent = (item.created_at || '').slice(0, 16).replace('T', ' ');
+        const body = document.createElement('p');
+        body.textContent = item.message;
+        head.append(link, time);
+        article.append(head, body);
+        const empty = document.getElementById('chatEmpty');
+        if (empty) empty.remove();
+        box.append(article);
+        lastId = Math.max(lastId, Number(item.id));
+      }
+      if (items.length) box.scrollTop = box.scrollHeight;
+    } catch (_) {}
+  }
+  setInterval(poll, 4000);
+})();
+</script></body></html>
