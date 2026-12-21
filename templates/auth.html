@@ -10,7 +10,6 @@
 <body class="auth-page">
 <main class="auth-card">
   <a class="brand brand-mark"  href="/" aria-label="Доллания Online"><img class="brand-icon" src="/static/icons/dollania.svg?v=20261221-emblem2" alt=""><span class="brand-copy"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></span></a>
-  <p class="eyebrow">{{ tr("ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО") }}</p>
   <h1>{{ tr('Станьте гражданином') if mode == 'register' else tr('С возвращением') }}</h1>
   <p class="muted">{{ tr('Создайте аккаунт, чтобы начать свою историю в Доллании.') if mode == 'register' else tr('Войдите по логину или электронной почте.') }}</p>
 
@@ -62,7 +61,6 @@
   <p class="switch">{{ tr('Уже есть аккаунт?') if mode == 'register' else tr('Ещё нет аккаунта?') }}
     <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ tr('Войти') if mode == 'register' else tr('Регистрация') }}</a>
   </p>
-  <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
 <script src="https://unpkg.com/lucide@0.468.0"></script><script>
 lucide.createIcons();
