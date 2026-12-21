@@ -7,4 +7,8 @@
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">ИНФОРМАЦИЯ</p><h2>Новости страны</h2></div></div>{% for item in news %}<article class="news"><h3>{{ item.title }}</h3><p>{{ item.body }}</p><small>{{ item.created_at[:10] }}</small></article>{% endfor %}</section></div>
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">ЗАКОНОДАТЕЛЬСТВО</p><h2>Законы Доллании</h2></div></div>{% for law in laws %}<article class="law-card"><div><h3>{{ law.title }}</h3><p>{{ law.body }}</p></div><span class="status">{{ law.status }}</span></article>{% endfor %}</section>
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">ОБЩЕСТВО</p><h2>Новые граждане</h2></div></div><div class="citizens">{% for citizen in citizens %}<div class="citizen"><a class="citizen-link" href="{{ url_for('profile', username=citizen.username) }}"><span class="avatar">{{ (citizen.name or citizen.username)[0]|upper }}</span><div><b>{{ citizen.name or citizen.username }}</b><small>@{{ citizen.username }} · {{ citizen.role|capitalize }}</small></div></a></div>{% endfor %}</div></section>
-<footer>ДОЛЛАНИЯ ONLINE <span>Цифровая жизнь единого государства</span></footer></main></body></html>
+<footer>ДОЛЛАНИЯ ONLINE <span>Цифровая жизнь единого государства</span></footer></main><nav class="bottom-nav" aria-label="Основная навигация">
+<a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span><span>Главная</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><span class="nav-icon">▤</span><span>Чат</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><span class="nav-icon">♙</span><span>Профиль</span></a>
+</nav></body></html>
