@@ -29,7 +29,6 @@ TRANSLATIONS = {
     "Граждане": "Citizens",
     "Государственная казна (DVCU)": "State treasury (DVCU)",
     "Ваш баланс (DVCU)": "Your balance (DVCU)",
-    "Благополучие": "Well-being",
     "ОБЩЕНИЕ ГРАЖДАН": "CITIZEN COMMUNITY",
     "Общий чат Доллании": "Dollania public chat",
     "Общайтесь с другими гражданами в реальном времени.": "Chat with other citizens in real time.",
@@ -446,6 +445,11 @@ def init_db():
       created_at TEXT NOT NULL
     )
     """)
+    chat_columns = {row["name"] for row in db.execute("PRAGMA table_info(chat_messages)").fetchall()}
+    if "image_data" not in chat_columns:
+        db.execute("ALTER TABLE chat_messages ADD COLUMN image_data BLOB")
+    if "image_mime" not in chat_columns:
+        db.execute("ALTER TABLE chat_messages ADD COLUMN image_mime TEXT")
     db.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_created ON chat_messages (id DESC)")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
@@ -817,20 +821,41 @@ def chat():
     db = get_db()
     if request.method == "POST":
         message = request.form.get("message", "").strip()
-        if not message:
-            flash("Напишите сообщение перед отправкой.")
+        upload = request.files.get("image")
+        image_data = None
+        image_mime = None
+
+        if upload and upload.filename:
+            raw = upload.read(2 * 1024 * 1024 + 1)
+            if len(raw) > 2 * 1024 * 1024:
+                flash("Изображение должно быть не больше 2 МБ.")
+                return redirect(url_for("chat"))
+            try:
+                image = Image.open(BytesIO(raw))
+                image.verify()
+                if image.format not in ("PNG", "JPEG", "WEBP", "GIF"):
+                    raise ValueError("unsupported image")
+                image_mime = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp", "GIF": "image/gif"}[image.format]
+                image_data = raw
+            except (UnidentifiedImageError, OSError, ValueError):
+                flash("Загрузите изображение в формате PNG, JPG, WEBP или GIF.")
+                return redirect(url_for("chat"))
+
+        if not message and image_data is None:
+            flash("Напишите сообщение или прикрепите изображение.")
         elif len(message) > 500:
             flash("Сообщение не должно превышать 500 символов.")
         else:
             db.execute(
-                "INSERT INTO chat_messages (user_id, message, created_at) VALUES (?,?,?)",
-                (session["user_id"], message, datetime.now(timezone.utc).isoformat())
+                "INSERT INTO chat_messages (user_id, message, image_data, image_mime, created_at) VALUES (?,?,?,?,?)",
+                (session["user_id"], message, image_data, image_mime, datetime.now(timezone.utc).isoformat())
             )
             db.commit()
             return redirect(url_for("chat"))
+
     messages = db.execute("""
-        SELECT chat_messages.id, chat_messages.message, chat_messages.created_at,
-               users.username, users.name
+        SELECT chat_messages.id, chat_messages.message, chat_messages.image_mime, chat_messages.created_at,
+               users.username, users.name, users.avatar_mime
         FROM chat_messages JOIN users ON users.id = chat_messages.user_id
         ORDER BY chat_messages.id DESC LIMIT 100
     """).fetchall()
@@ -847,12 +872,32 @@ def chat_messages():
     except (TypeError, ValueError):
         after_id = 0
     messages = get_db().execute("""
-        SELECT chat_messages.id, chat_messages.message, chat_messages.created_at,
-               users.username, users.name
+        SELECT chat_messages.id, chat_messages.message, chat_messages.image_mime, chat_messages.created_at,
+               users.username, users.name, users.avatar_mime
         FROM chat_messages JOIN users ON users.id = chat_messages.user_id
         WHERE chat_messages.id > ? ORDER BY chat_messages.id ASC LIMIT 100
     """, (after_id,)).fetchall()
-    return jsonify([dict(message) for message in messages])
+    result = []
+    for row in messages:
+        item = dict(row)
+        item["avatar_url"] = url_for("avatar", username=item["username"]) if item.get("avatar_mime") else None
+        item["image_url"] = url_for("chat_image", message_id=item["id"]) if item.get("image_mime") else None
+        result.append(item)
+    return jsonify(result)
+
+
+@app.get("/chat/image/<int:message_id>")
+@login_required
+def chat_image(message_id):
+    item = get_db().execute(
+        "SELECT image_data, image_mime FROM chat_messages WHERE id=?",
+        (message_id,)
+    ).fetchone()
+    if item is None or not item["image_data"]:
+        abort(404)
+    response = send_file(BytesIO(item["image_data"]), mimetype=item["image_mime"] or "application/octet-stream", max_age=300)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.get("/avatar/<username>")
