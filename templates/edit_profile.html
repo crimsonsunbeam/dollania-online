@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Редактирование профиля — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="auth-page"><main class="auth-card profile-edit-card"><a class="brand" href="/dashboard">ДОЛЛАНИЯ<span>ONLINE</span></a><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Редактирование профиля</h1><p class="muted">Измените имя, добавьте описание и загрузите аватар.</p>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+<form method="post" enctype="multipart/form-data">
+<label>Имя<input name="name" type="text" maxlength="50" required value="{{ person.name }}"></label>
+<label>О себе<textarea name="bio" maxlength="300" rows="4" placeholder="Расскажите о себе (до 300 символов)">{{ person.bio }}</textarea></label>
+<label>Аватар (PNG, JPG, WEBP или GIF, до 2 МБ)<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<label class="remove-avatar"><input type="checkbox" name="remove_avatar" value="1"> Удалить текущий аватар</label>
+<button class="primary" type="submit">Сохранить профиль</button></form>
+<p class="switch"><a href="{{ url_for('profile', username=person.username) }}">← Вернуться в профиль</a></p></main></body></html>
