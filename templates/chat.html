@@ -42,4 +42,8 @@
   }
   setInterval(poll, 4000);
 })();
-</script></body></html>
+</script><nav class="bottom-nav" aria-label="Основная навигация">
+<a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span><span>Главная</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><span class="nav-icon">▤</span><span>Чат</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><span class="nav-icon">♙</span><span>Профиль</span></a>
+</nav></body></html>
