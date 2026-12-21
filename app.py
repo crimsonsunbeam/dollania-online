@@ -1,7 +1,7 @@
 import os
 import re
-import psycopg
-from psycopg.rows import dict_row
+import sqlite3
+import libsql
 from io import BytesIO
 from datetime import datetime, timezone
 from functools import wraps
@@ -12,15 +12,17 @@ from PIL import Image, UnidentifiedImageError
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-production")
-DATABASE_URL = os.environ.get("DATABASE_URL")
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is required; configure PostgreSQL in Render.")
+TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL")
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
+if not TURSO_DATABASE_URL or not TURSO_AUTH_TOKEN:
+    raise RuntimeError("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required.")
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 + 256 * 1024
 
 
 def get_db():
     if "db" not in g:
-        g.db = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        g.db = libsql.connect(database=TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
+        g.db.row_factory = sqlite3.Row
     return g.db
 
 
@@ -35,32 +37,32 @@ def init_db():
     db = get_db()
     db.execute("""
     CREATE TABLE IF NOT EXISTS users (
-      id BIGSERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY,
       username TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'citizen',
-      balance BIGINT NOT NULL DEFAULT 100,
+      balance INTEGER NOT NULL DEFAULT 100,
       happiness INTEGER NOT NULL DEFAULT 50,
       name TEXT NOT NULL DEFAULT '',
       email TEXT,
       bio TEXT NOT NULL DEFAULT '',
-      avatar_data BYTEA,
+      avatar_data BLOB,
       avatar_mime TEXT
     )
     """)
     db.execute("""
     CREATE TABLE IF NOT EXISTS state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
-      treasury BIGINT NOT NULL DEFAULT 10000,
-      population BIGINT NOT NULL DEFAULT 0,
+      treasury INTEGER NOT NULL DEFAULT 10000,
+      population INTEGER NOT NULL DEFAULT 0,
       name TEXT NOT NULL DEFAULT 'Доллания',
       motto TEXT NOT NULL DEFAULT 'Государство, которое мы строим вместе'
     )
     """)
     db.execute("""
     CREATE TABLE IF NOT EXISTS laws (
-      id BIGSERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY,
       title TEXT NOT NULL,
       body TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
@@ -69,7 +71,7 @@ def init_db():
     """)
     db.execute("""
     CREATE TABLE IF NOT EXISTS news (
-      id BIGSERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY,
       title TEXT NOT NULL,
       body TEXT NOT NULL,
       created_at TEXT NOT NULL
@@ -78,8 +80,8 @@ def init_db():
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
     db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING")
-    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',%s) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
-    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Начинается создание единого виртуального государства. Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',%s) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Начинается создание единого виртуального государства. Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
     db.commit()
 
 @app.before_request
@@ -99,7 +101,7 @@ def login_required(view):
 def current_user():
     if session.get("user_id"):
         return get_db().execute(
-            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at FROM users WHERE id=%s",
+            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at FROM users WHERE id=?",
             (session["user_id"],)
         ).fetchone()
     return None
@@ -142,7 +144,7 @@ def register():
             db = get_db()
             try:
                 cur = db.execute(
-                    "INSERT INTO users (name, username, email, password_hash, created_at) VALUES (%s,%s,%s,%s,%s) RETURNING id",
+                    "INSERT INTO users (name, username, email, password_hash, created_at) VALUES (?,?,?,?,?) RETURNING id",
                     (name, username, email, generate_password_hash(password), datetime.now(timezone.utc).isoformat())
                 )
                 db.execute("UPDATE state SET population = population + 1 WHERE id=1")
@@ -151,10 +153,10 @@ def register():
                 session["user_id"] = cur.fetchone()["id"]
                 flash("Гражданство Доллании успешно оформлено!")
                 return redirect(url_for("dashboard"))
-            except psycopg.IntegrityError:
+            except sqlite3.IntegrityError:
                 db.rollback()
                 existing = db.execute(
-                    "SELECT username, email FROM users WHERE LOWER(username)=LOWER(%s) OR LOWER(email)=LOWER(%s)",
+                    "SELECT username, email FROM users WHERE LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)",
                     (username, email)
                 ).fetchone()
                 if existing and existing["username"].lower() == username.lower():
@@ -172,7 +174,7 @@ def login():
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
         user = get_db().execute(
-            "SELECT * FROM users WHERE LOWER(username)=LOWER(%s) OR LOWER(email)=LOWER(%s)",
+            "SELECT * FROM users WHERE LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)",
             (identifier, identifier)
         ).fetchone()
         if user and check_password_hash(user["password_hash"], password):
@@ -205,7 +207,7 @@ def dashboard():
 @login_required
 def profile(username):
     person = get_db().execute(
-        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE LOWER(username)=LOWER(%s)",
+        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE LOWER(username)=LOWER(?)",
         (username,)
     ).fetchone()
     if person is None:
@@ -217,7 +219,7 @@ def profile(username):
 @login_required
 def edit_profile():
     db = get_db()
-    person = db.execute("SELECT id, username, name, bio FROM users WHERE id=%s", (session["user_id"],)).fetchone()
+    person = db.execute("SELECT id, username, name, bio FROM users WHERE id=?", (session["user_id"],)).fetchone()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         bio = request.form.get("bio", "").strip()
@@ -246,11 +248,11 @@ def edit_profile():
                     flash("Загрузите изображение в формате PNG, JPG, WEBP или GIF.")
                     return render_template("edit_profile.html", person=person)
             if avatar_data is not None:
-                db.execute("UPDATE users SET name=%s, bio=%s, avatar_data=%s, avatar_mime=%s WHERE id=%s", (name, bio, avatar_data, avatar_mime, session["user_id"]))
+                db.execute("UPDATE users SET name=?, bio=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, bio, avatar_data, avatar_mime, session["user_id"]))
             elif remove_avatar:
-                db.execute("UPDATE users SET name=%s, bio=%s, avatar_data=NULL, avatar_mime=NULL WHERE id=%s", (name, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, bio=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, bio, session["user_id"]))
             else:
-                db.execute("UPDATE users SET name=%s, bio=%s WHERE id=%s", (name, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, bio=? WHERE id=?", (name, bio, session["user_id"]))
             db.commit()
             flash("Профиль обновлён.")
             return redirect(url_for("profile", username=person["username"]))
@@ -259,7 +261,7 @@ def edit_profile():
 
 @app.get("/avatar/<username>")
 def avatar(username):
-    person = get_db().execute("SELECT avatar_data, avatar_mime FROM users WHERE username=%s", (username,)).fetchone()
+    person = get_db().execute("SELECT avatar_data, avatar_mime FROM users WHERE username=?", (username,)).fetchone()
     if person is None or not person["avatar_data"]:
         abort(404)
     response = send_file(BytesIO(person["avatar_data"]), mimetype=person["avatar_mime"] or "application/octet-stream", max_age=300)
