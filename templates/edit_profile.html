@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Редактирование профиля — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/icons/dollania.svg"><title>Редактирование профиля — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body class="auth-page"><main class="auth-card profile-edit-card"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><p class="eyebrow">{{ tr("ЛИЧНЫЙ КАБИНЕТ") }}</p><h1>{{ tr("Редактирование профиля") }}</h1><p class="muted">{{ tr("Измените логин, имя, описание и аватар.") }}</p>
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <form method="post" enctype="multipart/form-data">
@@ -14,4 +14,4 @@
 <a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><i data-lucide="messages-square"></i><span>{{ tr('Чат') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}"><i data-lucide="settings"></i><span>{{ tr('Настройки') }}</span></a>
-</nav><script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script></body></html>
+</nav><script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><script src="/static/pwa.js" defer></script></body></html>
