@@ -34,6 +34,11 @@
       <label><i data-lucide="lock-keyhole"></i> {{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
+      <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
+        <span class="captcha-question">{{ captcha_prompt }}</span>
+        <input name="captcha_answer" type="number" inputmode="numeric" required autocomplete="off" placeholder="{{ tr('Ответ на пример') }}">
+        <small class="field-hint">{{ tr("Решите пример, чтобы подтвердить, что вы не робот.") }}</small>
+      </label>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
     {% else %}
       <label>{{ tr("Логин или электронная почта") }}
@@ -41,6 +46,11 @@
       </label>
       <label>{{ tr("Пароль") }}
         <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
+      </label>
+      <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
+        <span class="captcha-question">{{ captcha_prompt }}</span>
+        <input name="captcha_answer" type="number" inputmode="numeric" required autocomplete="off" placeholder="{{ tr('Ответ на пример') }}">
+        <small class="field-hint">{{ tr("Решите пример, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
       <button class="primary" type="submit">{{ tr("Войти") }}</button>
     {% endif %}
@@ -51,5 +61,5 @@
   </p>
   <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
-<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script></body>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><meta name="theme-color" content="#0b1018">\n</body>
 </html>
