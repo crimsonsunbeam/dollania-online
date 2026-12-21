@@ -5,7 +5,6 @@
 <header class="topbar"><a class="brand brand-mark"  href="/dashboard" aria-label="Доллания Online"><img class="brand-icon" src="/static/icons/dollania.svg?v=20261221-emblem2" alt=""><span class="brand-copy"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></span></a></header>
 <main class="container settings-container">
 <section class="panel settings-panel">
-<p class="eyebrow"><i data-lucide="sliders-horizontal"></i> {{ tr('ЛИЧНЫЙ КАБИНЕТ') }}</p>
 <h1><i data-lucide="settings"></i> {{ tr('Настройки') }}</h1>
 <p class="muted">{{ tr('Настройте язык интерфейса Dollania Online.') }}</p>
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
