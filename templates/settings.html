@@ -8,6 +8,7 @@
 <p class="eyebrow"><i data-lucide="sliders-horizontal"></i> {{ tr('ЛИЧНЫЙ КАБИНЕТ') }}</p>
 <h1><i data-lucide="settings"></i> {{ tr('Настройки') }}</h1>
 <p class="muted">{{ tr('Настройте язык интерфейса Dollania Online.') }}</p>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <form method="post" class="settings-form">
 <label>{{ tr('Язык интерфейса') }}</label>
 <div class="language-choice">
