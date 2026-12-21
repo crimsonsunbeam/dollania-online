@@ -646,7 +646,8 @@ def forgot_password():
                 (token_hash, user["id"], now + 1800)
             )
             db.commit()
-            reset_url = url_for("reset_password", token=token, _external=True)
+            base_url = os.environ.get("APP_BASE_URL", request.url_root).rstrip("/")
+            reset_url = base_url + url_for("reset_password", token=token)
             try:
                 send_password_reset_email(user["email"], reset_url)
             except Exception:
