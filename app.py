@@ -21,6 +21,28 @@ if not TURSO_DATABASE_URL or not TURSO_AUTH_TOKEN:
     raise RuntimeError("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required.")
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 + 256 * 1024
 
+_RU_MONTHS = ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря")
+
+
+def format_dollania_date(value, include_time=False):
+    if not value:
+        return ""
+    raw = str(value).strip()
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        try:
+            parsed = datetime.combine(datetime.strptime(raw[:10], "%Y-%m-%d").date(), datetime.min.time())
+        except (TypeError, ValueError):
+            return raw
+    result = f"{parsed.day} {_RU_MONTHS[parsed.month - 1]} {parsed.year}"
+    if include_time and len(raw) > 10:
+        result += f", {parsed.hour:02d}:{parsed.minute:02d}"
+    return result
+
+
+app.add_template_filter(format_dollania_date, "dollania_date")
+
 TRANSLATIONS = {
     "ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО": "UNITED VIRTUAL STATE",
     "ГРАЖДАНИН ДОЛЛАНИИ": "CITIZEN OF DOLLANIA",
@@ -39,6 +61,10 @@ TRANSLATIONS = {
     "Доллания — единое виртуальное государство. Здесь граждане смогут участвовать в общественной жизни, развивать экономику и влиять на будущее страны.": "Dollania is a unified virtual state. Citizens can participate in public life, develop the economy, and shape the country's future.",
     "Ваш статус": "Your status",
     "Дата регистрации": "Registration date",
+    "Дата рождения": "Date of birth",
+    "Не указана": "Not provided",
+    "Дата рождения не может быть в будущем.": "Date of birth cannot be in the future.",
+    "Укажите корректную дату рождения.": "Enter a valid date of birth.",
     "ИНФОРМАЦИЯ": "INFORMATION",
     "Новости страны": "National news",
     "ЗАКОНОДАТЕЛЬСТВО": "LEGISLATION",
@@ -390,6 +416,8 @@ def init_db():
         db.execute("ALTER TABLE users ADD COLUMN last_activity TEXT")
     if "language" not in user_columns:
         db.execute("ALTER TABLE users ADD COLUMN language TEXT NOT NULL DEFAULT 'ru'")
+    if "date_of_birth" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN date_of_birth TEXT")
 
     db.execute("""
     CREATE TABLE IF NOT EXISTS state (
@@ -497,7 +525,7 @@ def login_required(view):
 def current_user():
     if session.get("user_id"):
         return get_db().execute(
-            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at, language FROM users WHERE id=?",
+            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at, language, date_of_birth FROM users WHERE id=?",
             (session["user_id"],)
         ).fetchone()
     return None
@@ -757,7 +785,7 @@ def dashboard():
 @login_required
 def profile(username):
     person = get_db().execute(
-        "SELECT id, username, name, bio, avatar_mime, role, created_at, last_activity, balance, happiness FROM users WHERE LOWER(username)=LOWER(?)",
+        "SELECT id, username, name, bio, avatar_mime, role, created_at, last_activity, balance, happiness, date_of_birth FROM users WHERE LOWER(username)=LOWER(?)",
         (username,)
     ).fetchone()
     if person is None:
@@ -769,19 +797,31 @@ def profile(username):
 @login_required
 def edit_profile():
     db = get_db()
-    person = db.execute("SELECT id, username, name, bio FROM users WHERE id=?", (session["user_id"],)).fetchone()
+    person = db.execute("SELECT id, username, name, bio, date_of_birth FROM users WHERE id=?", (session["user_id"],)).fetchone()
+    today = datetime.now(timezone.utc).date()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         username = request.form.get("username", "").strip()
         bio = request.form.get("bio", "").strip()
+        date_of_birth = request.form.get("date_of_birth", "").strip() or None
         avatar = request.files.get("avatar")
         remove_avatar = request.form.get("remove_avatar") == "1"
+        birth_date = None
+        if date_of_birth:
+            try:
+                birth_date = datetime.strptime(date_of_birth, "%Y-%m-%d").date()
+            except ValueError:
+                flash("Укажите корректную дату рождения.")
         if not name or len(name) > 50:
             flash("Имя обязательно и должно быть не длиннее 50 символов.")
         elif not re.fullmatch(r"[A-Za-z0-9_]{3,24}", username):
             flash("Логин должен содержать 3–24 символа: латинские буквы, цифры и _.")
         elif len(bio) > 300:
             flash("Описание профиля не должно превышать 300 символов.")
+        elif date_of_birth and birth_date is None:
+            pass
+        elif birth_date and birth_date > today:
+            flash("Дата рождения не может быть в будущем.")
         elif db.execute("SELECT id FROM users WHERE LOWER(username)=LOWER(?) AND id<>?", (username, session["user_id"])).fetchone():
             flash("Этот логин уже занят. Выберите другой.")
         else:
@@ -791,7 +831,7 @@ def edit_profile():
                 raw = avatar.read(2 * 1024 * 1024 + 1)
                 if len(raw) > 2 * 1024 * 1024:
                     flash("Аватар должен быть не больше 2 МБ.")
-                    return render_template("edit_profile.html", person=person)
+                    return render_template("edit_profile.html", person=person, today=today.isoformat())
                 try:
                     image = Image.open(BytesIO(raw))
                     image.verify()
@@ -801,18 +841,17 @@ def edit_profile():
                     avatar_data = raw
                 except (UnidentifiedImageError, OSError, ValueError):
                     flash("Загрузите изображение в формате PNG, JPG, WEBP или GIF.")
-                    return render_template("edit_profile.html", person=person)
+                    return render_template("edit_profile.html", person=person, today=today.isoformat())
             if avatar_data is not None:
-                db.execute("UPDATE users SET name=?, username=?, bio=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, username, bio, avatar_data, avatar_mime, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=?, date_of_birth=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, username, bio, date_of_birth, avatar_data, avatar_mime, session["user_id"]))
             elif remove_avatar:
-                db.execute("UPDATE users SET name=?, username=?, bio=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, username, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=?, date_of_birth=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, username, bio, date_of_birth, session["user_id"]))
             else:
-                db.execute("UPDATE users SET name=?, username=?, bio=? WHERE id=?", (name, username, bio, session["user_id"]))
+                db.execute("UPDATE users SET name=?, username=?, bio=?, date_of_birth=? WHERE id=?", (name, username, bio, date_of_birth, session["user_id"]))
             db.commit()
             flash("Профиль обновлён.")
             return redirect(url_for("profile", username=username))
-    return render_template("edit_profile.html", person=person)
-
+    return render_template("edit_profile.html", person=person, today=today.isoformat())
 
 
 @app.route("/chat", methods=["GET", "POST"])
@@ -881,6 +920,7 @@ def chat_messages():
     for row in messages:
         item = dict(row)
         item["avatar_url"] = url_for("avatar", username=item["username"]) if item.get("avatar_mime") else None
+        item["created_at_display"] = format_dollania_date(item.get("created_at"), include_time=True)
         item["image_url"] = url_for("chat_image", message_id=item["id"]) if item.get("image_mime") else None
         result.append(item)
     return jsonify(result)
