@@ -1,6 +1,55 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ 'Регистрация' if mode == 'register' else 'Вход' }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body class="auth-page"><main class="auth-card"><a class="brand" href="/">ДОЛЛАНИЯ<span>ONLINE</span></a><p class="eyebrow">ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО</p><h1>{{ 'Станьте гражданином' if mode == 'register' else 'С возвращением' }}</h1><p class="muted">{{ 'Создайте аккаунт, чтобы начать свою историю в Доллании.' if mode == 'register' else 'Войдите в свой аккаунт гражданина.' }}</p>
-{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
-<form method="post"><label>Имя гражданина<input name="username" minlength="3" maxlength="24" required autocomplete="username" placeholder="Например, citizen_01"></label><label>Пароль<input type="password" name="password" minlength="8" required autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="Не менее 8 символов"></label><button class="primary" type="submit">{{ 'Зарегистрироваться' if mode == 'register' else 'Войти' }}</button></form>
-<p class="switch">{{ 'Уже есть аккаунт?' if mode == 'register' else 'Ещё нет аккаунта?' }} <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Войти' if mode == 'register' else 'Регистрация' }}</a></p><p class="tiny">Регистрируясь, вы создаёте игровой аккаунт гражданина Доллании.</p></main></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ 'Регистрация' if mode == 'register' else 'Вход' }} — Доллания</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+  <a class="brand" href="/">ДОЛЛАНИЯ<span>ONLINE</span></a>
+  <p class="eyebrow">ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО</p>
+  <h1>{{ 'Станьте гражданином' if mode == 'register' else 'С возвращением' }}</h1>
+  <p class="muted">{{ 'Создайте аккаунт, чтобы начать свою историю в Доллании.' if mode == 'register' else 'Войдите по логину или электронной почте.' }}</p>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <form method="post">
+    {% if mode == 'register' %}
+      <label>Ваше имя
+        <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="Как вас будут видеть граждане">
+      </label>
+      <label>Логин
+        <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Только латинские буквы, цифры и _" required autocomplete="username" placeholder="Например, citizen_01">
+      </label>
+      <label>Электронная почта
+        <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
+      </label>
+      <label>Пароль
+        <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="Не менее 8 символов">
+      </label>
+      <label>Повторите пароль
+        <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="Введите пароль ещё раз">
+      </label>
+      <button class="primary" type="submit">Зарегистрироваться</button>
+    {% else %}
+      <label>Логин или электронная почта
+        <input name="identifier" type="text" required autocomplete="username" placeholder="Ваш логин или name@example.com">
+      </label>
+      <label>Пароль
+        <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
+      </label>
+      <button class="primary" type="submit">Войти</button>
+    {% endif %}
+  </form>
+
+  <p class="switch">{{ 'Уже есть аккаунт?' if mode == 'register' else 'Ещё нет аккаунта?' }}
+    <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Войти' if mode == 'register' else 'Регистрация' }}</a>
+  </p>
+  <p class="tiny">ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства</p>
+</main>
+</body>
+</html>
