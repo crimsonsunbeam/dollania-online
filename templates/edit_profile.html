@@ -9,4 +9,8 @@
 <label>Аватар (PNG, JPG, WEBP или GIF, до 2 МБ)<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <label class="remove-avatar"><input type="checkbox" name="remove_avatar" value="1"> Удалить текущий аватар</label>
 <button class="primary" type="submit">Сохранить профиль</button></form>
-<p class="switch"><a href="{{ url_for('profile', username=person.username) }}">← Вернуться в профиль</a></p></main></body></html>
+<p class="switch"><a href="{{ url_for('profile', username=person.username) }}">← Вернуться в профиль</a></p></main><nav class="bottom-nav" aria-label="Основная навигация">
+<a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span><span>Главная</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><span class="nav-icon">▤</span><span>Чат</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><span class="nav-icon">♙</span><span>Профиль</span></a>
+</nav></body></html>
