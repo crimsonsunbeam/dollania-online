@@ -127,10 +127,21 @@ def ensure_db():
     init_db()
 
 
+def has_valid_session():
+    """Return whether the session points to an existing user in the active database."""
+    if not session.get("user_id"):
+        return False
+    if current_user() is None:
+        # A cookie may outlive a database migration or refer to a deleted user.
+        session.clear()
+        return False
+    return True
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        if not session.get("user_id"):
+        if not has_valid_session():
             return redirect(url_for("register"))
         return view(*args, **kwargs)
     return wrapped
@@ -152,14 +163,14 @@ def inject_user():
 
 @app.get("/")
 def index():
-    if session.get("user_id"):
+    if has_valid_session():
         return redirect(url_for("dashboard"))
     return redirect(url_for("register"))
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
-    if session.get("user_id"):
+    if has_valid_session():
         return redirect(url_for("dashboard"))
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -206,7 +217,7 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if session.get("user_id"):
+    if has_valid_session():
         return redirect(url_for("dashboard"))
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()
