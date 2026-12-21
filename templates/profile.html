@@ -7,25 +7,26 @@
 <title>{{ person.name or person.username }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
+<header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a></header>
 <main class="container profile-container">
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages profile-flash">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <section class="panel profile-card">
 <div class="profile-avatar-wrap">{% if person.avatar_mime %}<img class="profile-avatar" src="{{ url_for('avatar', username=person.username) }}" alt="Аватар {{ person.username }}">{% else %}<div class="profile-avatar profile-avatar-fallback">{{ (person.name or person.username)[0]|upper }}</div>{% endif %}</div>
-<div class="profile-main"><p class="eyebrow">{{ tr("ГРАЖДАНИН ДОЛЛАНИИ") }}</p><h1>{{ person.name or person.username }}</h1><p class="profile-username">@{{ person.username }}</p><p class="profile-bio">{{ person.bio or tr("Этот гражданин пока ничего не рассказал о себе.") }}</p>
-{% if is_owner %}<div class="profile-actions"><a class="profile-edit" href="{{ url_for('edit_profile') }}"><i data-lucide="user-pen"></i> {{ tr("Редактировать профиль") }}</a><form method="post" action="{{ url_for('logout') }}"><button class="logout profile-logout" type="submit"><i data-lucide="log-out"></i> {{ tr("Выйти из аккаунта") }}</button></form></div>{% endif %}
-</div></section>
+<div class="profile-main"><h1>{{ person.name or person.username }}</h1><p class="profile-username">@{{ person.username }}</p><p class="profile-bio">{{ person.bio or tr("Этот гражданин пока ничего не рассказал о себе.") }}</p></div>
+{% if is_owner %}<div class="profile-edit-area"><a class="profile-edit" href="{{ url_for('edit_profile') }}"><i data-lucide="user-pen"></i> {{ tr("Редактировать профиль") }}</a></div>{% endif %}
+</section>
 <section class="stats profile-stats">
 <article><span><i data-lucide="shield-check"></i> {{ tr("Статус") }}</span><strong class="profile-stat-text">{{ person.role|capitalize }}</strong></article>
 <article><span><i data-lucide="wallet"></i> {{ tr("На счету") }}</span><strong>{{ "{:,}".format(person.balance).replace(",", " ") }} <small>DVCU</small></strong></article>
 
 <article><span><i data-lucide="cake"></i> {{ tr("Дата рождения") }}</span><strong class="profile-stat-text">{{ person.date_of_birth|dollania_date if person.date_of_birth else tr("Не указана") }}</strong></article>
 <article><span><i data-lucide="calendar-days"></i> {{ tr("Дата регистрации") }}</span><strong class="profile-stat-text">{{ person.created_at|dollania_date }}</strong></article>
-<article><span><i data-lucide="clock"></i> {{ tr("Последняя активность") }}</span><strong class="profile-stat-text">{{ person.last_activity|dollania_date(true) if person.last_activity else tr("Неизвестно") }}</strong></article>
+<article><span><i data-lucide="clock"></i> {{ tr("Последняя активность") }}</span><strong class="profile-stat-text">{% if is_online %}<span class="online-status">{{ tr("Онлайн") }}</span>{% elif person.last_activity %}{{ person.last_activity|dollania_date(true) }}{% else %}{{ tr("Неизвестно") }}{% endif %}</strong></article>
 </section>
 {% if is_owner %}
-<section class="account-delete-area">
-<button class="danger-button account-delete-open" type="button" id="openDeleteAccount"><i data-lucide="user-x"></i> Удаление аккаунта</button>
+<section class="account-actions">
+  <form method="post" action="{{ url_for('logout') }}"><button class="danger-button profile-logout" type="submit"><i data-lucide="log-out"></i> {{ tr("Выйти из аккаунта") }}</button></form>
+  <div class="account-delete-area"><button class="danger-button account-delete-open" type="button" id="openDeleteAccount"><i data-lucide="user-x"></i> {{ tr("Удаление аккаунта") }}</button></div>
 </section>
 <div class="delete-modal" id="deleteAccountModal" hidden>
   <div class="delete-modal-backdrop" data-close-delete></div>
