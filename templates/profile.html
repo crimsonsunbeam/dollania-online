@@ -19,8 +19,9 @@
 <article><span><i data-lucide="shield-check"></i> {{ tr("Статус") }}</span><strong class="profile-stat-text">{{ person.role|capitalize }}</strong></article>
 <article><span><i data-lucide="wallet"></i> {{ tr("На счету") }}</span><strong>{{ "{:,}".format(person.balance).replace(",", " ") }} <small>DVCU</small></strong></article>
 
-<article><span><i data-lucide="calendar-days"></i> {{ tr("Дата регистрации") }}</span><strong class="profile-stat-text">{{ person.created_at[:10] }}</strong></article>
-<article><span><i data-lucide="clock"></i> {{ tr("Последняя активность") }}</span><strong class="profile-stat-text">{{ person.last_activity[:16].replace('T', ' ') if person.last_activity else tr("Неизвестно") }}</strong></article>
+<article><span><i data-lucide="cake"></i> {{ tr("Дата рождения") }}</span><strong class="profile-stat-text">{{ person.date_of_birth|dollania_date if person.date_of_birth else tr("Не указана") }}</strong></article>
+<article><span><i data-lucide="calendar-days"></i> {{ tr("Дата регистрации") }}</span><strong class="profile-stat-text">{{ person.created_at|dollania_date }}</strong></article>
+<article><span><i data-lucide="clock"></i> {{ tr("Последняя активность") }}</span><strong class="profile-stat-text">{{ person.last_activity|dollania_date(true) if person.last_activity else tr("Неизвестно") }}</strong></article>
 </section>
 {% if is_owner %}
 <section class="account-delete-area">
