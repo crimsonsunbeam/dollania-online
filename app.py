@@ -317,6 +317,13 @@ def verify_captcha(submitted_answer):
     )
     """)
     db.execute("""
+    CREATE TABLE IF NOT EXISTS captcha_challenges (
+      token TEXT PRIMARY KEY,
+      answer_hash TEXT NOT NULL,
+      expires_at REAL NOT NULL
+    )
+    """)
+    db.execute("""
     CREATE TABLE IF NOT EXISTS chat_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -397,6 +404,10 @@ def index():
 def register():
     if has_valid_session():
         return redirect(url_for("dashboard"))
+    if request.method == "POST" and not verify_captcha(request.form.get("captcha_answer")):
+        flash("Проверка не пройдена. Решите пример ещё раз.")
+        issue_captcha()
+        return render_template("auth.html", mode="register", captcha_prompt=session["captcha_prompt"])
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         username = request.form.get("username", "").strip()
@@ -437,7 +448,8 @@ def register():
                     flash("Этот логин уже занят. Выберите другой.")
                 else:
                     flash("Этот адрес электронной почты уже зарегистрирован.")
-    return render_template("auth.html", mode="register")
+    issue_captcha()
+    return render_template("auth.html", mode="register", captcha_prompt=session["captcha_prompt"])
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -456,7 +468,8 @@ def login():
             session["user_id"] = user["id"]
             return redirect(url_for("dashboard"))
         flash("Неверный логин или электронная почта либо пароль.")
-    return render_template("auth.html", mode="login")
+    issue_captcha()
+    return render_template("auth.html", mode="login", captcha_prompt=session["captcha_prompt"])
 
 
 @app.post("/logout")
