@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Доллания Online",
+  "short_name": "Доллания",
+  "description": "Цифровая жизнь единого виртуального государства",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1018",
+  "theme_color": "#0b1018",
+  "categories": ["games", "social"],
+  "icons": [
+    {
+      "src": "/static/icons/dollania.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
