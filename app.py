@@ -1,15 +1,18 @@
 import os
 import re
 import sqlite3
+from io import BytesIO
 from datetime import datetime, timezone
 from functools import wraps
 
-from flask import Flask, render_template, request, redirect, url_for, session, flash, g, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, g, jsonify, send_file, abort
 from werkzeug.security import generate_password_hash, check_password_hash
+from PIL import Image, UnidentifiedImageError
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-production")
 DB_PATH = os.environ.get("DB_PATH", "dollania.db")
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 + 256 * 1024
 
 
 def get_db():
@@ -39,7 +42,10 @@ def init_db():
       balance INTEGER NOT NULL DEFAULT 100,
       happiness INTEGER NOT NULL DEFAULT 50,
       name TEXT NOT NULL DEFAULT '',
-      email TEXT COLLATE NOCASE
+      email TEXT COLLATE NOCASE,
+      bio TEXT NOT NULL DEFAULT '',
+      avatar_data BLOB,
+      avatar_mime TEXT
     );
     CREATE TABLE IF NOT EXISTS state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -68,6 +74,12 @@ def init_db():
         db.execute("ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ''")
     if "email" not in user_columns:
         db.execute("ALTER TABLE users ADD COLUMN email TEXT COLLATE NOCASE")
+    if "bio" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN bio TEXT NOT NULL DEFAULT ''")
+    if "avatar_data" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN avatar_data BLOB")
+    if "avatar_mime" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN avatar_mime TEXT")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users(email COLLATE NOCASE) WHERE email IS NOT NULL AND email != ''")
     db.execute("INSERT OR IGNORE INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе')")
     db.execute("INSERT OR IGNORE INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',?)", (datetime.now(timezone.utc).isoformat(),))
@@ -92,7 +104,7 @@ def login_required(view):
 def current_user():
     if session.get("user_id"):
         return get_db().execute(
-            "SELECT id, username, name, email, role, balance, happiness, created_at FROM users WHERE id=?",
+            "SELECT id, username, name, email, bio, avatar_mime, role, balance, happiness, created_at FROM users WHERE id=?",
             (session["user_id"],)
         ).fetchone()
     return None
@@ -192,6 +204,72 @@ def dashboard():
     news = db.execute("SELECT * FROM news ORDER BY id DESC LIMIT 5").fetchall()
     citizens = db.execute("SELECT username, name, role, balance, happiness, created_at FROM users ORDER BY id DESC LIMIT 10").fetchall()
     return render_template("dashboard.html", state=state, laws=laws, news=news, citizens=citizens)
+
+
+@app.get("/profile/<username>")
+@login_required
+def profile(username):
+    person = get_db().execute(
+        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE username=? COLLATE NOCASE",
+        (username,)
+    ).fetchone()
+    if person is None:
+        abort(404)
+    return render_template("profile.html", person=person, is_owner=(person["id"] == session["user_id"]))
+
+
+@app.route("/profile/edit", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    db = get_db()
+    person = db.execute("SELECT id, username, name, bio FROM users WHERE id=?", (session["user_id"],)).fetchone()
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        bio = request.form.get("bio", "").strip()
+        avatar = request.files.get("avatar")
+        remove_avatar = request.form.get("remove_avatar") == "1"
+        if not name or len(name) > 50:
+            flash("Имя обязательно и должно быть не длиннее 50 символов.")
+        elif len(bio) > 300:
+            flash("Описание профиля не должно превышать 300 символов.")
+        else:
+            avatar_data = None
+            avatar_mime = None
+            if avatar and avatar.filename:
+                raw = avatar.read(2 * 1024 * 1024 + 1)
+                if len(raw) > 2 * 1024 * 1024:
+                    flash("Аватар должен быть не больше 2 МБ.")
+                    return render_template("edit_profile.html", person=person)
+                try:
+                    image = Image.open(BytesIO(raw))
+                    image.verify()
+                    if image.format not in ("PNG", "JPEG", "WEBP", "GIF"):
+                        raise ValueError("unsupported image")
+                    avatar_mime = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp", "GIF": "image/gif"}[image.format]
+                    avatar_data = raw
+                except (UnidentifiedImageError, OSError, ValueError):
+                    flash("Загрузите изображение в формате PNG, JPG, WEBP или GIF.")
+                    return render_template("edit_profile.html", person=person)
+            if avatar_data is not None:
+                db.execute("UPDATE users SET name=?, bio=?, avatar_data=?, avatar_mime=? WHERE id=?", (name, bio, avatar_data, avatar_mime, session["user_id"]))
+            elif remove_avatar:
+                db.execute("UPDATE users SET name=?, bio=?, avatar_data=NULL, avatar_mime=NULL WHERE id=?", (name, bio, session["user_id"]))
+            else:
+                db.execute("UPDATE users SET name=?, bio=? WHERE id=?", (name, bio, session["user_id"]))
+            db.commit()
+            flash("Профиль обновлён.")
+            return redirect(url_for("profile", username=person["username"]))
+    return render_template("edit_profile.html", person=person)
+
+
+@app.get("/avatar/<username>")
+def avatar(username):
+    person = get_db().execute("SELECT avatar_data, avatar_mime FROM users WHERE username=? COLLATE NOCASE", (username,)).fetchone()
+    if person is None or not person["avatar_data"]:
+        abort(404)
+    response = send_file(BytesIO(person["avatar_data"]), mimetype=person["avatar_mime"] or "application/octet-stream", max_age=300)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.get("/health")
