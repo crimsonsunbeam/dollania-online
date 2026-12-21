@@ -44,7 +44,6 @@ def format_dollania_date(value, include_time=False):
 app.add_template_filter(format_dollania_date, "dollania_date")
 
 TRANSLATIONS = {
-    "ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО": "UNITED VIRTUAL STATE",
     "ГРАЖДАНИН ДОЛЛАНИИ": "CITIZEN OF DOLLANIA",
     "Мой профиль": "My profile",
     "Выйти": "Log out",
@@ -57,8 +56,10 @@ TRANSLATIONS = {
     "Открыть чат →": "Open chat",
     "ГОСУДАРСТВО": "STATE",
     "Основы страны": "About the state",
+    "Граждане могут участвовать в общественной жизни, развивать экономику и влиять на будущее страны.": "Citizens can participate in public life, develop the economy, and shape the country's future.",
+    "Каждый зарегистрированный участник становится гражданином Доллании.": "Every registered participant becomes a citizen of Dollania.",
+    "Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.": "Register to become a citizen and take part in the country's life.",
     "● Действует": "● Active",
-    "Доллания — единое виртуальное государство. Здесь граждане смогут участвовать в общественной жизни, развивать экономику и влиять на будущее страны.": "Dollania is a unified virtual state. Citizens can participate in public life, develop the economy, and shape the country's future.",
     "Ваш статус": "Your status",
     "Дата регистрации": "Registration date",
     "Дата рождения": "Date of birth",
@@ -76,7 +77,6 @@ TRANSLATIONS = {
     "Профиль": "Profile",
     "Настройки": "Settings",
     "Основная навигация": "Main navigation",
-    "Цифровая жизнь единого государства": "The digital life of a united state",
     "← На главную": "← Home",
     "Здесь все граждане могут общаться друг с другом.": "All citizens can chat with each other here.",
     "● Общий чат": "● Public chat",
@@ -142,7 +142,6 @@ TRANSLATIONS = {
     "Проверка не пройдена. Решите пример ещё раз.": "Verification failed. Please try the image again.",
     "Уже есть аккаунт?": "Already have an account?",
     "Ещё нет аккаунта?": "Don't have an account?",
-    "ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства": "DOLLANIA ONLINE · The digital life of a united state",
     "Настройки": "Settings",
     "Настройте язык интерфейса Dollania Online.": "Choose the Dollania Online interface language.",
     "Язык интерфейса": "Interface language",
@@ -482,8 +481,10 @@ def init_db():
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
     db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING")
-    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
-    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Начинается создание единого виртуального государства. Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Каждый зарегистрированный участник становится гражданином Доллании.','active',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("UPDATE laws SET body='Каждый зарегистрированный участник становится гражданином Доллании.' WHERE id=1 AND body LIKE '%единое виртуальное государство%'")
+    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("UPDATE news SET body='Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.' WHERE id=1 AND body LIKE '%единое виртуальное государство%'")
     db.commit()
 
 @app.before_request
