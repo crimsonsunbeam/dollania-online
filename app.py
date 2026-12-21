@@ -1,6 +1,10 @@
 import os
 import re
+import hashlib
+import secrets
+import smtplib
 import libsql
+from email.message import EmailMessage
 from io import BytesIO
 from datetime import datetime, timezone
 from functools import wraps
@@ -187,7 +191,19 @@ TRANSLATIONS = {
     "Неверный пароль. Аккаунт не удалён.": "Incorrect password. Your account was not deleted.",
     "Выйти из аккаунта": "Sign out",
     "Опасная зона": "Danger zone",
-    "Фамилия и имя": "Full name"
+    "Фамилия и имя": "Full name",
+    "Забыли пароль?": "Forgot password?",
+    "Восстановление пароля": "Password recovery",
+    "Укажите электронную почту, привязанную к аккаунту.": "Enter the email address linked to your account.",
+    "Отправить ссылку": "Send reset link",
+    "Вернуться ко входу": "Back to sign in",
+    "Если аккаунт с таким адресом существует, мы отправили письмо со ссылкой для восстановления пароля.": "If an account exists for that address, we have sent a password reset link.",
+    "Ссылка недействительна или срок её действия истёк. Запросите восстановление ещё раз.": "This link is invalid or has expired. Request a new reset link.",
+    "Новый пароль": "New password",
+    "Повторите новый пароль": "Confirm new password",
+    "Сохранить новый пароль": "Save new password",
+    "Пароль успешно изменён. Теперь войдите с новым паролем.": "Your password has been changed. Sign in with your new password.",
+    "Восстановление пароля временно недоступно. Попробуйте позже.": "Password recovery is temporarily unavailable. Please try again later."
 }
 
 
@@ -414,6 +430,15 @@ def init_db():
     if "display_text" not in captcha_columns:
         db.execute("ALTER TABLE captcha_challenges ADD COLUMN display_text TEXT")
     db.execute("""
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      expires_at REAL NOT NULL,
+      used_at REAL
+    )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens (user_id)")
+    db.execute("""
     CREATE TABLE IF NOT EXISTS chat_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -564,6 +589,108 @@ def login():
         flash("Неверный логин или электронная почта либо пароль.")
     issue_captcha()
     return render_template("auth.html", mode="login")
+
+
+def send_password_reset_email(recipient, reset_url):
+    host = os.environ.get("SMTP_HOST")
+    username = os.environ.get("SMTP_USERNAME")
+    password = os.environ.get("SMTP_PASSWORD")
+    sender = os.environ.get("SMTP_FROM_EMAIL") or username
+    if not all((host, username, password, sender)):
+        raise RuntimeError("SMTP settings are incomplete")
+
+    message = EmailMessage()
+    message["Subject"] = "Восстановление пароля — Dollania Online"
+    message["From"] = sender
+    message["To"] = recipient
+    message.set_content(
+        "Здравствуйте!\n\n"
+        "Чтобы задать новый пароль для Dollania Online, перейдите по ссылке:\n"
+        f"{reset_url}\n\n"
+        "Ссылка действует 30 минут и может быть использована только один раз. "
+        "Если вы не запрашивали восстановление, просто проигнорируйте это письмо."
+    )
+    port = int(os.environ.get("SMTP_PORT", "587"))
+    if os.environ.get("SMTP_USE_SSL", "").lower() in ("1", "true", "yes") or port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=20) as server:
+            server.login(username, password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(host, port, timeout=20) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(username, password)
+            server.send_message(message)
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        user = None
+        if email and re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email):
+            user = get_db().execute(
+                "SELECT id, email FROM users WHERE LOWER(email)=LOWER(?)",
+                (email,)
+            ).fetchone()
+
+        if user:
+            token = secrets.token_urlsafe(32)
+            token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+            now = datetime.now(timezone.utc).timestamp()
+            db = get_db()
+            db.execute("DELETE FROM password_reset_tokens WHERE user_id=?", (user["id"],))
+            db.execute(
+                "INSERT INTO password_reset_tokens (token_hash, user_id, expires_at) VALUES (?,?,?)",
+                (token_hash, user["id"], now + 1800)
+            )
+            db.commit()
+            reset_url = url_for("reset_password", token=token, _external=True)
+            try:
+                send_password_reset_email(user["email"], reset_url)
+            except Exception:
+                db.execute("DELETE FROM password_reset_tokens WHERE token_hash=?", (token_hash,))
+                db.commit()
+                app.logger.exception("Could not send password reset email")
+                flash("Восстановление пароля временно недоступно. Попробуйте позже.")
+                return render_template("forgot_password.html")
+        flash("Если аккаунт с таким адресом существует, мы отправили письмо со ссылкой для восстановления пароля.")
+        return render_template("forgot_password.html")
+    return render_template("forgot_password.html")
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = datetime.now(timezone.utc).timestamp()
+    db = get_db()
+    reset = db.execute(
+        "SELECT user_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",
+        (token_hash, now)
+    ).fetchone()
+    if not reset:
+        flash("Ссылка недействительна или срок её действия истёк. Запросите восстановление ещё раз.")
+        return redirect(url_for("forgot_password"))
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        password_confirm = request.form.get("password_confirm", "")
+        if len(password) < 8:
+            flash("Пароль должен содержать не менее 8 символов.")
+        elif password != password_confirm:
+            flash("Пароли не совпадают.")
+        else:
+            db.execute(
+                "UPDATE users SET password_hash=? WHERE id=?",
+                (generate_password_hash(password), reset["user_id"])
+            )
+            db.execute("DELETE FROM password_reset_tokens WHERE user_id=?", (reset["user_id"],))
+            db.commit()
+            session.clear()
+            flash("Пароль успешно изменён. Теперь войдите с новым паролем.")
+            return redirect(url_for("login"))
+    return render_template("reset_password.html")
 
 
 @app.post("/logout")
