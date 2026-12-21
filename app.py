@@ -173,7 +173,16 @@ TRANSLATIONS = {
     "Создайте аккаунт, чтобы начать свою историю в Доллании.": "Create an account to begin your story in Dollania.",
     "Войдите по логину или электронной почте.": "Sign in with your username or email.",
     "Уже есть аккаунт?": "Already have an account?",
-    "Ещё нет аккаунта?": "Don't have an account?"
+    "Ещё нет аккаунта?": "Don't have an account?",
+    "Удалить аккаунт": "Delete account",
+    "Удаление аккаунта": "Delete account",
+    "Это действие нельзя отменить. Ваш профиль и сообщения в общем чате будут удалены.": "This action cannot be undone. Your profile and public chat messages will be deleted.",
+    "Введите пароль, чтобы подтвердить удаление аккаунта.": "Enter your password to confirm account deletion.",
+    "Удалить мой аккаунт": "Delete my account",
+    "Неверный пароль. Аккаунт не удалён.": "Incorrect password. Your account was not deleted.",
+    "Выйти из аккаунта": "Sign out",
+    "Опасная зона": "Danger zone",
+    "Фамилия и имя": "Full name"
 }
 
 
@@ -486,6 +495,29 @@ def login():
 @app.post("/logout")
 @login_required
 def logout():
+    session.clear()
+    return redirect(url_for("register"))
+
+
+@app.post("/profile/delete")
+@login_required
+def delete_account():
+    db = get_db()
+    account = db.execute(
+        "SELECT password_hash FROM users WHERE id=?",
+        (session["user_id"],)
+    ).fetchone()
+    password = request.form.get("password", "")
+    if not account or not check_password_hash(account["password_hash"], password):
+        flash("Неверный пароль. Аккаунт не удалён.")
+        user = current_user()
+        return redirect(url_for("profile", username=user["username"] if user else ""))
+
+    user_id = session["user_id"]
+    db.execute("DELETE FROM chat_messages WHERE user_id=?", (user_id,))
+    db.execute("DELETE FROM users WHERE id=?", (user_id,))
+    db.execute("UPDATE state SET population=CASE WHEN population>0 THEN population-1 ELSE 0 END WHERE id=1")
+    db.commit()
     session.clear()
     return redirect(url_for("register"))
 
