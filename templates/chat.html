@@ -5,8 +5,8 @@
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <div class="chat-messages" id="chatMessages" aria-live="polite">
 {% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}">
-<div class="chat-message-content"><div class="chat-message-head"><a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a></div>
-{% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div><time class="chat-message-time">{{ item.created_at|dollania_date(true) }}</time></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
+<div class="chat-message-content"><div class="chat-message-head"><a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a><time class="chat-message-time">{{ item.created_at|dollania_date(true) }}</time></div>
+{% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
 </div>
 <form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName" aria-live="polite"></div><div class="chat-image-preview" id="chatImagePreview" hidden><img id="chatImagePreviewImage" alt="Предпросмотр прикрепляемого изображения"><button type="button" id="chatImageRemove" class="chat-image-remove"><i data-lucide="x"></i> Убрать</button></div></form>
 </section></main>
@@ -32,10 +32,10 @@
         const link = document.createElement('a'); link.className = 'chat-author'; link.href = '/profile/' + encodeURIComponent(item.username);
         link.textContent = item.name || item.username;
         const time = document.createElement('time'); time.className = 'chat-message-time'; time.textContent = item.created_at_display || (item.created_at || '').slice(0,16).replace('T',' ');
-        head.append(avatarLink,link); content.append(head);
+        head.append(avatarLink,link,time); content.append(head);
         if (item.message) { const body = document.createElement('p'); body.textContent = item.message; content.append(body); }
         if (item.image_url) { const image = document.createElement('img'); image.className = 'chat-attachment'; image.src = item.image_url; image.alt = 'Изображение в сообщении'; image.loading = 'lazy'; content.append(image); }
-        article.append(content, time);
+        article.append(content);
         const empty = document.getElementById('chatEmpty'); if (empty) empty.remove();
         box.append(article); lastId = Math.max(lastId, Number(item.id));
       }
