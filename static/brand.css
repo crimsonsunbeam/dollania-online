@@ -1,0 +1,47 @@
+/* One consistent emblem + wordmark on every page, including sign in and registration */
+.brand.brand-mark {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  text-decoration: none;
+  line-height: 1;
+}
+.brand.brand-mark .brand-icon {
+  display: block;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.brand.brand-mark .brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+}
+.brand.brand-mark .brand-main {
+  display: block;
+  font-size: 20px;
+  font-weight: 950;
+  letter-spacing: .13em;
+  color: #f2d69f;
+  line-height: 1.05;
+}
+.brand.brand-mark .brand-sub {
+  display: block;
+  padding-left: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .48em;
+  color: #aab8c7;
+  line-height: 1.2;
+}
+@media (max-width: 480px) {
+  .brand.brand-mark .brand-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  .brand.brand-mark .brand-main { font-size: 18px; }
+  .brand.brand-mark .brand-sub { font-size: 8px; }
+}
