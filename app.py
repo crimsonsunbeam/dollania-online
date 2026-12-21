@@ -253,12 +253,11 @@ def issue_captcha():
     token = secrets.token_urlsafe(24)
     digest = hashlib.sha256((token + ":" + answer).encode("utf-8")).hexdigest()
     get_db().execute(
-        "INSERT INTO captcha_challenges (token, answer_hash, expires_at) VALUES (?,?,?)",
-        (token, digest, datetime.now(timezone.utc).timestamp() + 600)
+        "INSERT INTO captcha_challenges (token, answer_hash, display_text, expires_at) VALUES (?,?,?,?)",
+        (token, digest, answer, datetime.now(timezone.utc).timestamp() + 600)
     )
     get_db().commit()
     session["captcha_token"] = token
-    session["captcha_code"] = answer
     return answer
 
 
@@ -268,9 +267,14 @@ def captcha_image():
     import random
 
     token = session.get("captcha_token")
-    code = session.get("captcha_code")
-    if not token or not code:
+    if not token:
         abort(404)
+    challenge = get_db().execute(
+        "SELECT display_text, expires_at FROM captcha_challenges WHERE token=?", (token,)
+    ).fetchone()
+    if not challenge or not challenge["display_text"] or challenge["expires_at"] < datetime.now(timezone.utc).timestamp():
+        abort(404)
+    code = challenge["display_text"]
 
     width, height = 220, 76
     image = Image.new("RGB", (width, height), (239, 242, 238))
@@ -313,7 +317,6 @@ def verify_captcha(submitted_answer):
     import hmac
 
     token = session.pop("captcha_token", None)
-    session.pop("captcha_code", None)
     if not token:
         return False
 
@@ -384,9 +387,13 @@ def init_db():
     CREATE TABLE IF NOT EXISTS captcha_challenges (
       token TEXT PRIMARY KEY,
       answer_hash TEXT NOT NULL,
+      display_text TEXT,
       expires_at REAL NOT NULL
     )
     """)
+    captcha_columns = {row["name"] for row in db.execute("PRAGMA table_info(captcha_challenges)").fetchall()}
+    if "display_text" not in captcha_columns:
+        db.execute("ALTER TABLE captcha_challenges ADD COLUMN display_text TEXT")
     db.execute("""
     CREATE TABLE IF NOT EXISTS chat_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
