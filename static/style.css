@@ -247,3 +247,64 @@ body.modal-open{overflow:hidden}
   .profile-edit-area{margin-top:0}
   .profile-edit-area .profile-edit,.account-actions .profile-logout,.account-actions .account-delete-open{width:92%}
 }
+
+/* Final, shared sizing and alignment for all profile account buttons */
+.profile-container .profile-card .profile-edit-area{
+  display:flex !important;
+  flex:0 0 100% !important;
+  width:100% !important;
+  justify-content:center !important;
+  align-items:center !important;
+  margin:8px 0 0 !important;
+}
+.profile-container .profile-edit-area .profile-edit,
+.profile-container .account-actions .profile-logout,
+.profile-container .account-actions .account-delete-open{
+  display:flex !important;
+  box-sizing:border-box !important;
+  width:78% !important;
+  max-width:460px !important;
+  min-height:48px !important;
+  margin:0 auto !important;
+  padding:12px 18px !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  border-radius:9px !important;
+  font:800 12px Manrope,Arial,sans-serif !important;
+  text-align:center !important;
+  text-decoration:none !important;
+}
+.profile-container .account-actions{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  width:100% !important;
+  gap:12px !important;
+  margin:22px auto 34px !important;
+}
+.profile-container .account-actions form,
+.profile-container .account-actions .account-delete-area{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  width:100% !important;
+  margin:0 !important;
+}
+.profile-container .account-actions .profile-logout,
+.profile-container .account-actions .account-delete-open{
+  background:#a52f3b !important;
+  border:1px solid #c14a55 !important;
+  color:#fff !important;
+}
+.profile-container .account-actions .profile-logout:hover,
+.profile-container .account-actions .account-delete-open:hover{
+  background:#bd3946 !important;
+}
+@media(max-width:700px){
+  .profile-container .profile-edit-area .profile-edit,
+  .profile-container .account-actions .profile-logout,
+  .profile-container .account-actions .account-delete-open{
+    width:92% !important;
+  }
+}
