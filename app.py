@@ -102,6 +102,10 @@ TRANSLATIONS = {
     "Язык сохранён.": "Language saved.",
     "Ваш пароль": "Your password",
     "Войти": "Sign in",
+    "Проверка безопасности": "Security check",
+    "Ответ на пример": "Answer to the question",
+    "Решите пример, чтобы подтвердить, что вы не робот.": "Solve the question to confirm you are not a robot.",
+    "Проверка не пройдена. Решите пример ещё раз.": "Verification failed. Please solve the question again.",
     "Уже есть аккаунт?": "Already have an account?",
     "Ещё нет аккаунта?": "Don't have an account?",
     "ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства": "DOLLANIA ONLINE · The digital life of a united state",
@@ -456,6 +460,10 @@ def register():
 def login():
     if has_valid_session():
         return redirect(url_for("dashboard"))
+    if request.method == "POST" and not verify_captcha(request.form.get("captcha_answer")):
+        flash("Проверка не пройдена. Решите пример ещё раз.")
+        issue_captcha()
+        return render_template("auth.html", mode="login", captcha_prompt=session["captcha_prompt"])
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
