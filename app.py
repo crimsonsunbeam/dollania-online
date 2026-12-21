@@ -7,7 +7,7 @@ from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash, g, jsonify, send_file, abort
 from werkzeug.security import generate_password_hash, check_password_hash
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-production")
@@ -637,6 +637,33 @@ def service_worker():
     response.headers["Content-Type"] = "application/javascript; charset=utf-8"
     response.headers["Service-Worker-Allowed"] = "/"
     response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.get("/pwa-icon/<int:size>.png")
+def pwa_icon(size):
+    if size not in (180, 192, 512):
+        abort(404)
+    image = Image.new("RGB", (size, size), "#0b1018")
+    draw = ImageDraw.Draw(image)
+    margin = max(4, int(size * 0.055))
+    draw.rounded_rectangle(
+        (margin, margin, size - margin, size - margin),
+        radius=int(size * 0.18),
+        fill="#142333",
+        outline="#e5bd70",
+        width=max(2, size // 64)
+    )
+    font = ImageFont.load_default(size=int(size * 0.58))
+    bounds = draw.textbbox((0, 0), "D", font=font)
+    x = (size - (bounds[2] - bounds[0])) / 2 - bounds[0]
+    y = (size - (bounds[3] - bounds[1])) / 2 - bounds[1]
+    draw.text((x, y), "D", font=font, fill="#e5bd70")
+    output = BytesIO()
+    image.save(output, format="PNG", optimize=True)
+    output.seek(0)
+    response = send_file(output, mimetype="image/png", max_age=86400)
+    response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
 
