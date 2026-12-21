@@ -156,3 +156,46 @@ input,textarea,select,button{max-width:100%;font-size:16px}
 .captcha-refresh:disabled{opacity:.55;cursor:wait}
 .captcha-refresh [data-lucide]{width:15px;height:15px}
 .captcha-refresh-status{display:block;color:#ffb5a8;font-size:10px;min-height:0;margin:0 0 5px}
+
+/* Dollania wordmark */
+.brand.brand-mark{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-decoration:none;line-height:1}
+.brand.brand-mark .brand-main{font-size:21px;font-weight:950;letter-spacing:.13em;color:#f2d69f;line-height:1.05}
+.brand.brand-mark .brand-sub{font-size:9px;font-weight:800;letter-spacing:.48em;color:#aab8c7;line-height:1.2;padding-left:2px}
+@media(max-width:480px){.brand.brand-mark .brand-main{font-size:18px}.brand.brand-mark .brand-sub{font-size:8px}}
+
+/* Centered image CAPTCHA */
+.captcha-label{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;margin:18px 0}
+.captcha-label .captcha-image{margin:0 auto 2px}
+.captcha-label .captcha-refresh{margin:0 auto 4px}
+.captcha-label input[name="captcha_answer"]{width:min(100%,260px);text-align:center}
+.captcha-label .captcha-refresh-status{width:100%;text-align:center}
+
+/* Compact chat avatars and image attachments */
+.chat-message-head{align-items:center}
+.chat-author{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:12px;font-weight:800;text-decoration:none;min-width:0}
+.chat-author>span{min-width:0;overflow-wrap:anywhere}
+.chat-author small{color:var(--muted);font-size:10px;font-weight:500}
+.chat-avatar{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;border:1px solid #53677a}
+.chat-avatar-fallback{display:grid;place-items:center;background:#26394b;color:var(--gold);font-size:12px;font-weight:800}
+.chat-attachment{display:block;width:auto;max-width:min(100%,440px);max-height:360px;object-fit:contain;margin:9px 0 0;border-radius:9px;border:1px solid #34485c;background:#0b131e}
+.chat-form-bottom{flex-wrap:wrap}
+.chat-image-picker{display:inline-flex;align-items:center;gap:7px;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#172536;color:var(--gold);font-size:11px;font-weight:700;cursor:pointer}
+.chat-image-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chat-image-name{margin-top:7px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+
+/* Account deletion confirmation dialog */
+.account-delete-area{margin:20px 0 34px}
+.account-delete-open{background:#a52f3b;border-color:#c14a55;color:#fff}
+.account-delete-open:hover,.delete-account-form .danger-button:hover{background:#bd3946}
+.delete-modal[hidden]{display:none}
+.delete-modal{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px}
+.delete-modal-backdrop{position:absolute;inset:0;background:#03070dcc;backdrop-filter:blur(5px)}
+.delete-modal-card{position:relative;z-index:1;width:min(100%,460px);padding:26px;border:1px solid #71424a;border-radius:16px;background:#151d29;box-shadow:0 24px 80px #000b}
+.delete-modal-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#202c3b;color:#dce4ec}
+.delete-modal-card .danger-heading{padding-right:34px}
+.delete-modal-card>p{color:#d0b9bd;font-size:13px;line-height:1.7;margin:18px 0}
+.delete-modal-card .delete-account-form{margin-top:12px}
+.delete-modal-card .delete-account-form label{font-size:12px;line-height:1.6}
+.delete-modal-card .danger-button{width:100%;margin-top:14px}
+body.modal-open{overflow:hidden}
+@media(max-width:480px){.delete-modal-card{padding:22px 18px}.chat-message-head{flex-direction:row;align-items:center}.chat-author{font-size:11px}}
