@@ -226,7 +226,47 @@ def close_db(_error=None):
         db.close()
 
 
-def init_db():
+
+
+def issue_captcha():
+    """Create a one-use arithmetic challenge; answers stay in the database, not the cookie."""
+    import secrets
+    import hashlib
+    import random
+    left = random.randint(2, 9)
+    right = random.randint(2, 9)
+    operator = random.choice(("+", "−"))
+    answer = left + right if operator == "+" else left - right
+    token = secrets.token_urlsafe(24)
+    digest = hashlib.sha256((token + ":" + str(answer)).encode("utf-8")).hexdigest()
+    get_db().execute(
+        "INSERT INTO captcha_challenges (token, answer_hash, expires_at) VALUES (?,?,?)",
+        (token, digest, datetime.now(timezone.utc).timestamp() + 600)
+    )
+    get_db().commit()
+    session["captcha_token"] = token
+    session["captcha_prompt"] = f"{left} {operator} {right} = ?"
+    return session["captcha_prompt"]
+
+
+def verify_captcha(submitted_answer):
+    import hashlib
+    import hmac
+    token = session.pop("captcha_token", None)
+    session.pop("captcha_prompt", None)
+    if not token:
+        return False
+    row = get_db().execute(
+        "SELECT answer_hash, expires_at FROM captcha_challenges WHERE token=?", (token,)
+    ).fetchone()
+    get_db().execute("DELETE FROM captcha_challenges WHERE token=?", (token,))
+    get_db().commit()
+    if not row or row["expires_at"] < datetime.now(timezone.utc).timestamp():
+        return False
+    answer = (submitted_answer or "").strip()
+    digest = hashlib.sha256((token + ":" + answer).encode("utf-8")).hexdigest()
+    return hmac.compare_digest(digest, row["answer_hash"])
+\n\ndef init_db():
     db = get_db()
     db.execute("""
     CREATE TABLE IF NOT EXISTS users (
