@@ -1,50 +1,54 @@
 <!doctype html>
 <html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png"><title>Общий чат — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body><header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
+<body><header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
 <main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><p class="eyebrow">{{ tr("ОБЩЕСТВО") }}</p><h1><i data-lucide="messages-square"></i> {{ tr("Общий чат Доллании") }}</h1><p class="chat-subtitle">{{ tr("Здесь все граждане могут общаться друг с другом.") }}</p></div><span class="status"><i data-lucide="radio"></i> {{ tr("Общий чат") }}</span></div>
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <div class="chat-messages" id="chatMessages" aria-live="polite">
-{% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}"><div class="chat-message-head"><a href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }} <span>@{{ item.username }}</span></a><time>{{ item.created_at[:16].replace('T',' ') }}</time></div><p>{{ item.message }}</p></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
+{% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}"><div class="chat-message-head">
+<a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}<span>{{ item.name or item.username }} <small>@{{ item.username }}</small></span></a><time>{{ item.created_at[:16].replace('T',' ') }}</time></div>
+{% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
 </div>
-<form class="chat-form" method="post"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}" required></textarea><div class="chat-form-bottom"><small>{{ tr("До 500 символов") }}</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div></form>
+<form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName"></div></form>
 </section></main>
 <script>
 (() => {
   const box = document.getElementById('chatMessages');
   let lastId = Math.max(0, ...Array.from(box.querySelectorAll('[data-message-id]')).map(el => Number(el.dataset.messageId)));
+  const makeAvatar = item => {
+    if (item.avatar_url) { const img = document.createElement('img'); img.className = 'chat-avatar'; img.src = item.avatar_url; img.alt = ''; return img; }
+    const span = document.createElement('span'); span.className = 'chat-avatar chat-avatar-fallback'; span.textContent = (item.name || item.username || '?').slice(0,1).toUpperCase(); return span;
+  };
   async function poll() {
     try {
       const response = await fetch('/chat/messages?after=' + lastId, {headers: {'Accept': 'application/json'}});
       if (!response.ok) return;
       const items = await response.json();
       for (const item of items) {
-        const article = document.createElement('article');
-        article.className = 'chat-message';
-        article.dataset.messageId = item.id;
-        const head = document.createElement('div');
-        head.className = 'chat-message-head';
-        const link = document.createElement('a');
-        link.href = '/profile/' + encodeURIComponent(item.username);
-        link.textContent = (item.name || item.username) + ' @' + item.username;
-        const time = document.createElement('time');
-        time.textContent = (item.created_at || '').slice(0, 16).replace('T', ' ');
-        const body = document.createElement('p');
-        body.textContent = item.message;
-        head.append(link, time);
-        article.append(head, body);
-        const empty = document.getElementById('chatEmpty');
-        if (empty) empty.remove();
-        box.append(article);
-        lastId = Math.max(lastId, Number(item.id));
+        const article = document.createElement('article'); article.className = 'chat-message'; article.dataset.messageId = item.id;
+        const head = document.createElement('div'); head.className = 'chat-message-head';
+        const link = document.createElement('a'); link.className = 'chat-author'; link.href = '/profile/' + encodeURIComponent(item.username);
+        const author = document.createElement('span'); author.textContent = (item.name || item.username) + ' ';
+        const username = document.createElement('small'); username.textContent = '@' + item.username; author.append(username);
+        link.append(makeAvatar(item), author);
+        const time = document.createElement('time'); time.textContent = (item.created_at || '').slice(0,16).replace('T',' ');
+        head.append(link,time); article.append(head);
+        if (item.message) { const body = document.createElement('p'); body.textContent = item.message; article.append(body); }
+        if (item.image_url) { const image = document.createElement('img'); image.className = 'chat-attachment'; image.src = item.image_url; image.alt = 'Изображение в сообщении'; image.loading = 'lazy'; article.append(image); }
+        const empty = document.getElementById('chatEmpty'); if (empty) empty.remove();
+        box.append(article); lastId = Math.max(lastId, Number(item.id));
       }
       if (items.length) box.scrollTop = box.scrollHeight;
     } catch (_) {}
   }
   setInterval(poll, 4000);
+  const picker = document.querySelector('.chat-image-picker input');
+  const label = document.getElementById('chatImageName');
+  picker.addEventListener('change', () => { label.textContent = picker.files.length ? picker.files[0].name : ''; });
 })();
-</script><nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
+</script>
+<nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
 <a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><i data-lucide="house"></i><span>{{ tr('Главная') }}</span></a>
-<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><i data-lucide="messages-square"></i><span>{{ tr('Чат') }}</span></a>
-<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
+<a class="bottom-nav-item active" href="{{ url_for('chat') }}"><i data-lucide="messages-square"></i><span>{{ tr('Чат') }}</span></a>
+<a class="bottom-nav-item" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}"><i data-lucide="settings"></i><span>{{ tr('Настройки') }}</span></a>
 </nav><script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><script src="/static/pwa.js" defer></script></body></html>
