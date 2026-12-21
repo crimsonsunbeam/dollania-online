@@ -790,7 +790,17 @@ def profile(username):
     ).fetchone()
     if person is None:
         abort(404)
-    return render_template("profile.html", person=person, is_owner=(person["id"] == session["user_id"]))
+    is_online = False
+    if person["last_activity"]:
+        try:
+            last_seen = datetime.fromisoformat(str(person["last_activity"]).replace("Z", "+00:00"))
+            if last_seen.tzinfo is None:
+                last_seen = last_seen.replace(tzinfo=timezone.utc)
+            age_seconds = (datetime.now(timezone.utc) - last_seen).total_seconds()
+            is_online = 0 <= age_seconds <= 300
+        except (TypeError, ValueError):
+            is_online = False
+    return render_template("profile.html", person=person, is_owner=(person["id"] == session["user_id"]), is_online=is_online)
 
 
 @app.route("/profile/edit", methods=["GET", "POST"])
