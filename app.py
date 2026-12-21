@@ -978,28 +978,41 @@ def service_worker():
 def pwa_icon(size):
     if size not in (180, 192, 512):
         abort(404)
-    image = Image.new("RGB", (size, size), "#0b1018")
-    draw = ImageDraw.Draw(image)
-    margin = max(4, int(size * 0.055))
-    draw.rounded_rectangle(
-        (margin, margin, size - margin, size - margin),
-        radius=int(size * 0.18),
-        fill="#142333",
-        outline="#e5bd70",
-        width=max(2, size // 64)
-    )
-    font = ImageFont.load_default(size=int(size * 0.58))
-    bounds = draw.textbbox((0, 0), "D", font=font)
-    x = (size - (bounds[2] - bounds[0])) / 2 - bounds[0]
-    y = (size - (bounds[3] - bounds[1])) / 2 - bounds[1]
-    draw.text((x, y), "D", font=font, fill="#e5bd70")
+
+    # Render the supplied Dollania emblem: three blue/black bands and a white D.
+    base = Image.new("RGBA", (512, 512), (11, 16, 24, 255))
+    draw = ImageDraw.Draw(base)
+    draw.rectangle((0, 0, 511, 170), fill="#000000")
+    draw.rectangle((0, 171, 511, 340), fill="#1b1b70")
+    draw.rectangle((0, 341, 511, 511), fill="#4169e1")
+
+    emblem_mask = Image.new("L", (512, 512), 0)
+    mask_draw = ImageDraw.Draw(emblem_mask)
+    mask_draw.polygon([
+        (126,104),(264,104),(310,109),(352,126),(386,155),(410,195),
+        (421,256),(410,317),(386,357),(352,386),(310,403),(264,408),
+        (126,408),(119,400),(119,112)
+    ], fill=255)
+    mask_draw.polygon([
+        (198,176),(260,176),(291,182),(317,197),(337,221),(350,256),
+        (337,291),(317,315),(291,330),(260,336),(198,336)
+    ], fill=0)
+
+    white = Image.new("RGBA", (512, 512), (255, 255, 255, 255))
+    base.alpha_composite(Image.composite(white, Image.new("RGBA", (512, 512)), emblem_mask))
+
+    rounded = Image.new("L", (512, 512), 0)
+    ImageDraw.Draw(rounded).rounded_rectangle((0, 0, 511, 511), radius=72, fill=255)
+    base.putalpha(rounded)
+    image = base.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
+
     output = BytesIO()
     image.save(output, format="PNG", optimize=True)
     output.seek(0)
     response = send_file(output, mimetype="image/png", max_age=86400)
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "public, max-age=86400"
     return response
-
 
 @app.get("/health")
 def health():
