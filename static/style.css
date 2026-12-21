@@ -139,3 +139,9 @@ input,textarea,select,button{max-width:100%;font-size:16px}
 .danger-button:hover{background:#913744}
 .profile-flash{margin:0 0 15px}
 @media(max-width:600px){.profile-actions{width:100%;flex-direction:column;align-items:stretch}.profile-actions .profile-edit,.profile-actions .profile-logout{width:100%}.danger-zone{padding:18px}.danger-button{width:100%}}
+
+
+/* Image-based CAPTCHA */
+.captcha-image{display:block;width:220px;height:76px;max-width:100%;margin:12px 0 10px;border:1px solid #53677a;border-radius:9px;background:#eff2ee;object-fit:contain;image-rendering:auto}
+.captcha-label input[name="captcha_answer"]{text-transform:uppercase;letter-spacing:.18em;font-weight:800}
+.captcha-label [data-lucide]{margin-right:5px;color:var(--gold)}
