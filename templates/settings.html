@@ -2,7 +2,7 @@
 <html lang="{{ language }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png"><title>{{ tr('Настройки') }} — Доллания Online</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body>
-<header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr('← На главную') }}</a></div></header>
+<header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr('На главную') }}</a></div></header>
 <main class="container settings-container">
 <section class="panel settings-panel">
 <p class="eyebrow"><i data-lucide="sliders-horizontal"></i> {{ tr('ЛИЧНЫЙ КАБИНЕТ') }}</p>
@@ -12,8 +12,8 @@
 <form method="post" class="settings-form">
 <label>{{ tr('Язык интерфейса') }}</label>
 <div class="language-choice">
-<label class="language-option"><input type="radio" name="language" value="ru" {% if language == 'ru' %}checked{% endif %}><span><b>Русский</b><small>{{ tr('Русский язык') }}</small></span><i data-lucide="languages"></i></label>
-<label class="language-option"><input type="radio" name="language" value="en" {% if language == 'en' %}checked{% endif %}><span><b>English</b><small>{{ tr('Английский язык') }}</small></span><i data-lucide="languages"></i></label>
+<label class="language-option"><input type="radio" name="language" value="ru" {% if language == 'ru' %}checked{% endif %}><img class="language-flag" src="https://flagcdn.com/ru.svg" alt="Флаг России" width="32" height="22"><span><b>Русский</b><small>{{ tr('Русский язык') }}</small></span></label>
+<label class="language-option"><input type="radio" name="language" value="en" {% if language == 'en' %}checked{% endif %}><img class="language-flag" src="https://flagcdn.com/gb.svg" alt="Flag of the United Kingdom" width="32" height="22"><span><b>English</b><small>{{ tr('Английский язык') }}</small></span></label>
 </div>
 <button class="primary" type="submit"><i data-lucide="save"></i> {{ tr('Сохранить настройки') }}</button>
 </form>
