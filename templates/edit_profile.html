@@ -9,7 +9,7 @@
 <label><i data-lucide="image"></i> {{ tr("Аватар (PNG, JPG, WEBP или GIF, до 2 МБ)") }}<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <label class="remove-avatar"><input type="checkbox" name="remove_avatar" value="1"> {{ tr('Удалить текущий аватар') }}</label>
 <button class="primary" type="submit"><i data-lucide="save"></i> {{ tr("Сохранить профиль") }}</button></form>
-<p class="switch"><a href="{{ url_for('profile', username=person.username) }}">{{ tr("← Вернуться в профиль") }}</a></p></main><nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
+<p class="switch"><a href="{{ url_for('profile', username=person.username) }}"><i data-lucide="arrow-left"></i> {{ tr("Вернуться в профиль") }}</a></p></main><nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
 <a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><i data-lucide="house"></i><span>{{ tr('Главная') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><i data-lucide="messages-square"></i><span>{{ tr('Чат') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
