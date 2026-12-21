@@ -7,7 +7,7 @@
 <title>{{ person.name or person.username }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
+<header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
 <main class="container profile-container">
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages profile-flash">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <section class="panel profile-card">
@@ -18,17 +18,26 @@
 <section class="stats profile-stats">
 <article><span><i data-lucide="shield-check"></i> {{ tr("Статус") }}</span><strong class="profile-stat-text">{{ person.role|capitalize }}</strong></article>
 <article><span><i data-lucide="wallet"></i> {{ tr("На счету") }}</span><strong>{{ "{:,}".format(person.balance).replace(",", " ") }} <small>DVCU</small></strong></article>
-<article><span><i data-lucide="heart-pulse"></i> {{ tr("Благополучие") }}</span><strong>{{ person.happiness }}<small>/100</small></strong></article>
+
 <article><span><i data-lucide="calendar-days"></i> {{ tr("Дата регистрации") }}</span><strong class="profile-stat-text">{{ person.created_at[:10] }}</strong></article>
 <article><span><i data-lucide="clock"></i> {{ tr("Последняя активность") }}</span><strong class="profile-stat-text">{{ person.last_activity[:16].replace('T', ' ') if person.last_activity else tr("Неизвестно") }}</strong></article>
 </section>
 {% if is_owner %}
-<section class="panel danger-zone"><div class="danger-heading"><i data-lucide="alert-triangle"></i><div><p class="eyebrow">{{ tr("Опасная зона") }}</p><h2>{{ tr("Удаление аккаунта") }}</h2></div></div>
-<p>{{ tr("Это действие нельзя отменить. Ваш профиль и сообщения в общем чате будут удалены.") }}</p>
-<form method="post" action="{{ url_for('delete_account') }}" class="delete-account-form" onsubmit="return confirm('{{ tr('Удалить мой аккаунт') }}?');">
-<label>{{ tr("Введите пароль, чтобы подтвердить удаление аккаунта.") }}<input type="password" name="password" autocomplete="current-password" required></label>
-<button class="danger-button" type="submit"><i data-lucide="user-x"></i> {{ tr("Удалить мой аккаунт") }}</button>
-</form></section>
+<section class="account-delete-area">
+<button class="danger-button account-delete-open" type="button" id="openDeleteAccount"><i data-lucide="user-x"></i> Удаление аккаунта</button>
+</section>
+<div class="delete-modal" id="deleteAccountModal" hidden>
+  <div class="delete-modal-backdrop" data-close-delete></div>
+  <section class="delete-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <button class="delete-modal-close" type="button" aria-label="Закрыть" data-close-delete><i data-lucide="x"></i></button>
+    <div class="danger-heading"><i data-lucide="alert-triangle"></i><div><p class="eyebrow">ОПАСНАЯ ЗОНА</p><h2 id="deleteModalTitle">Удаление аккаунта</h2></div></div>
+    <p>Это действие нельзя отменить. Ваш профиль, личные данные и сообщения в общем чате будут удалены без возможности восстановления.</p>
+    <form method="post" action="{{ url_for('delete_account') }}" class="delete-account-form">
+      <label>Введите пароль, чтобы подтвердить удаление аккаунта.<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="danger-button" type="submit"><i data-lucide="trash-2"></i> Удалить аккаунт</button>
+    </form>
+  </section>
+</div>
 {% endif %}
 </main>
 <nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
@@ -37,5 +46,16 @@
 <a class="bottom-nav-item active" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
 <a class="bottom-nav-item {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}"><i data-lucide="settings"></i><span>{{ tr('Настройки') }}</span></a>
 </nav>
-<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><script src="/static/pwa.js" defer></script>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>
+lucide.createIcons();
+(() => {
+  const modal = document.getElementById("deleteAccountModal");
+  const open = document.getElementById("openDeleteAccount");
+  if (!modal || !open) return;
+  const close = () => { modal.hidden = true; document.body.classList.remove("modal-open"); open.focus(); };
+  open.addEventListener("click", () => { modal.hidden = false; document.body.classList.add("modal-open"); modal.querySelector('input[name="password"]').focus(); });
+  modal.querySelectorAll("[data-close-delete]").forEach(el => el.addEventListener("click", close));
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) close(); });
+})();
+</script><script src="/static/pwa.js" defer></script>
 </body></html>
