@@ -351,3 +351,134 @@ body.modal-open{overflow:hidden}
     min-height:27px !important;max-height:27px !important;
   }
 }
+
+
+/* Dollania Online shared header, chat bubbles and attachment preview */
+.topbar .brand.brand-mark{
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  flex:none !important;
+  min-width:max-content !important;
+  padding:4px 0 !important;
+}
+.topbar .brand.brand-mark .brand-main{display:block !important;color:#f2d69f !important;font-size:21px !important;line-height:1.05 !important}
+.topbar .brand.brand-mark .brand-sub{display:block !important;color:#aab8c7 !important;font-size:9px !important;line-height:1.2 !important}
+.online-status{color:#55d889 !important}
+
+/* Chat: avatar and author live inside the bubble; timestamp sits outside it */
+.chat-messages .chat-message{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) max-content !important;
+  align-items:start !important;
+  gap:8px !important;
+  overflow:visible !important;
+}
+.chat-messages .chat-message-content{
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+  border-radius:4px 13px 13px 13px !important;
+}
+.chat-messages .chat-message-head{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:8px !important;
+  min-width:0 !important;
+}
+.chat-messages .chat-avatar-link{
+  display:block !important;
+  flex:0 0 28px !important;
+  width:28px !important;
+  height:28px !important;
+  min-width:28px !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  border-radius:50% !important;
+}
+.chat-messages .chat-avatar,
+.chat-messages img.chat-avatar{
+  display:block !important;
+  width:28px !important;height:28px !important;
+  min-width:28px !important;max-width:28px !important;
+  min-height:28px !important;max-height:28px !important;
+  aspect-ratio:1/1 !important;
+  object-fit:cover !important;
+  border-radius:50% !important;
+}
+.chat-messages .chat-author{
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow-wrap:anywhere !important;
+  line-height:1.35 !important;
+}
+.chat-messages .chat-message-time{
+  display:block !important;
+  align-self:start !important;
+  padding-top:12px !important;
+  color:#8292a5 !important;
+  font-size:10px !important;
+  line-height:1.3 !important;
+  white-space:nowrap !important;
+}
+.chat-messages .chat-message-content>p{margin-top:8px !important}
+.chat-messages .chat-attachment{
+  display:block !important;
+  width:auto !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:340px !important;
+  object-fit:contain !important;
+}
+.chat-image-preview{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border:1px solid #34485c;
+  border-radius:10px;
+  background:#101c29;
+}
+.chat-image-preview[hidden]{display:none !important}
+.chat-image-preview img{
+  display:block;
+  width:auto;
+  max-width:min(100%,180px);
+  height:auto;
+  max-height:130px;
+  object-fit:contain;
+  border-radius:7px;
+  border:1px solid #53677a;
+}
+.chat-image-remove{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  padding:8px 11px;
+  border:1px solid #71424a;
+  border-radius:8px;
+  background:#542630;
+  color:#ffdfe2;
+  font:700 11px Manrope,Arial,sans-serif;
+}
+.chat-image-remove [data-lucide]{width:15px;height:15px}
+@media(max-width:480px){
+  .topbar .brand.brand-mark .brand-main{font-size:18px !important}
+  .topbar .brand.brand-mark .brand-sub{font-size:8px !important}
+  .chat-messages .chat-message{grid-template-columns:minmax(0,1fr) max-content !important;gap:5px !important}
+  .chat-messages .chat-message-time{font-size:9px !important;padding-top:11px !important}
+  .chat-messages .chat-avatar-link,.chat-messages .chat-avatar,.chat-messages img.chat-avatar{
+    width:26px !important;height:26px !important;min-width:26px !important;max-width:26px !important;min-height:26px !important;max-height:26px !important;
+  }
+  .chat-messages .chat-avatar-link{flex-basis:26px !important}
+  .chat-image-preview{align-items:flex-start;flex-wrap:wrap}
+}
