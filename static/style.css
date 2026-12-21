@@ -199,3 +199,35 @@ input,textarea,select,button{max-width:100%;font-size:16px}
 .delete-modal-card .danger-button{width:100%;margin-top:14px}
 body.modal-open{overflow:hidden}
 @media(max-width:480px){.delete-modal-card{padding:22px 18px}.chat-message-head{flex-direction:row;align-items:center}.chat-author{font-size:11px}}
+
+
+/* Profile details and consistent Russian date presentation */
+.profile-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.profile-stat-text{overflow-wrap:anywhere}
+.profile-edit-card input[type="date"]{color-scheme:dark;min-height:48px}
+.profile-edit-card input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer}
+
+/* Chat layout: compact avatar rail beside a message surface */
+.chat-messages{gap:12px;padding:16px}
+.chat-message{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:10px;padding:0;border:0;background:transparent;overflow:visible}
+.chat-avatar-link{display:block;width:30px;height:30px;margin-top:8px;border-radius:50%;text-decoration:none}
+.chat-avatar{display:block;width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid #53677a;background:#26394b}
+.chat-avatar-fallback{display:grid;place-items:center;color:var(--gold);font-size:11px;font-weight:800}
+.chat-message-content{min-width:0;padding:11px 13px;background:#152333;border:1px solid #26394d;border-radius:4px 12px 12px 12px}
+.chat-message-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.chat-author{display:flex;align-items:baseline;gap:7px;min-width:0;color:var(--gold);font-size:12px;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+.chat-author small{color:var(--muted);font-size:10px;font-weight:500;white-space:nowrap}
+.chat-message time{font-size:10px;color:#8292a5;white-space:nowrap}
+.chat-message-content>p{margin:7px 0 0;color:#e5ebf1;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message-content .chat-attachment{max-width:min(100%,420px);max-height:340px;margin-top:10px;border-radius:9px}
+.chat-empty{padding:35px 12px}
+@media(max-width:700px){
+ .chat-messages{padding:11px;gap:10px}
+ .chat-message{grid-template-columns:27px minmax(0,1fr);gap:8px}
+ .chat-avatar-link,.chat-avatar{width:27px;height:27px}
+ .chat-avatar-link{margin-top:9px}
+ .chat-message-content{padding:10px 11px}
+ .chat-message-head{align-items:flex-start}
+ .chat-author{flex-wrap:wrap;gap:4px;font-size:11px}
+ .chat-message time{font-size:9px}
+}
