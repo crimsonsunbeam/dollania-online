@@ -89,6 +89,10 @@ def init_db():
       avatar_mime TEXT
     )
     """)
+    user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()}
+    if "last_activity" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN last_activity TEXT")
+
     db.execute("""
     CREATE TABLE IF NOT EXISTS state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -134,6 +138,17 @@ def init_db():
 @app.before_request
 def ensure_db():
     init_db()
+
+
+@app.before_request
+def update_last_activity():
+    user_id = session.get("user_id")
+    if user_id and request.endpoint not in ("static", "health"):
+        get_db().execute(
+            "UPDATE users SET last_activity=? WHERE id=?",
+            (datetime.now(timezone.utc).isoformat(), user_id)
+        )
+        get_db().commit()
 
 
 def has_valid_session():
@@ -202,8 +217,8 @@ def register():
             db = get_db()
             try:
                 cur = db.execute(
-                    "INSERT INTO users (name, username, email, password_hash, created_at) VALUES (?,?,?,?,?) RETURNING id",
-                    (name, username, email, generate_password_hash(password), datetime.now(timezone.utc).isoformat())
+                    "INSERT INTO users (name, username, email, password_hash, created_at, last_activity) VALUES (?,?,?,?,?,?) RETURNING id",
+                    (name, username, email, generate_password_hash(password), datetime.now(timezone.utc).isoformat(), datetime.now(timezone.utc).isoformat())
                 )
                 db.execute("UPDATE state SET population = population + 1 WHERE id=1")
                 db.commit()
@@ -265,7 +280,7 @@ def dashboard():
 @login_required
 def profile(username):
     person = get_db().execute(
-        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE LOWER(username)=LOWER(?)",
+        "SELECT id, username, name, bio, avatar_mime, role, created_at, last_activity, balance, happiness FROM users WHERE LOWER(username)=LOWER(?)",
         (username,)
     ).fetchone()
     if person is None:
