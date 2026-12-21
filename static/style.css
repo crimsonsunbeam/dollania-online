@@ -231,3 +231,19 @@ body.modal-open{overflow:hidden}
  .chat-author{flex-wrap:wrap;gap:4px;font-size:11px}
  .chat-message time{font-size:9px}
 }
+
+/* Profile page layout and account actions */
+.profile-card{flex-wrap:wrap}
+.profile-edit-area{flex:0 0 100%;display:flex;justify-content:center;margin-top:2px}
+.profile-edit-area .profile-edit{width:78%;max-width:460px;min-height:46px;margin:0}
+.online-status{color:#55d889;font-weight:800}
+.account-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 34px}
+.account-actions form{display:flex;justify-content:center;width:100%;margin:0}
+.account-actions .profile-logout,.account-actions .account-delete-open{width:78%;max-width:460px;min-height:46px;margin:0}
+.account-actions .profile-logout{background:#a52f3b;border-color:#c14a55;color:#fff}
+.account-actions .profile-logout:hover{background:#bd3946}
+.account-actions .account-delete-area{display:flex;justify-content:center;width:100%;margin:0}
+@media(max-width:700px){
+  .profile-edit-area{margin-top:0}
+  .profile-edit-area .profile-edit,.account-actions .profile-logout,.account-actions .account-delete-open{width:92%}
+}
