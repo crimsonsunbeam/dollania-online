@@ -37,7 +37,7 @@
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
         <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
-        <small class="field-hint">{{ tr("Решите пример, чтобы подтвердить, что вы не робот.") }}</small>
+        <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
     {% else %}
@@ -50,7 +50,7 @@
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
         <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
-        <small class="field-hint">{{ tr("Решите пример, чтобы подтвердить, что вы не робот.") }}</small>
+        <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
       <button class="primary" type="submit">{{ tr("Войти") }}</button>
     {% endif %}
