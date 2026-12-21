@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg?v=20261221-emblem2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png?v=20261222-icon1"><title>Чат — Доллания Online</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261222-fullscreen-chat1"><link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}?v=20261221-logo3"></head>
 <body class="chat-page"><header class="topbar"><a class="brand brand-mark"  href="/dashboard" aria-label="Доллания Online"><img class="brand-icon" src="/static/icons/dollania.svg?v=20261221-emblem2" alt=""><span class="brand-copy"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></span></a></header>
-<main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><h1><i data-lucide="messages-square"></i> {{ tr("Чат") }}</h1><p class="chat-subtitle">{{ tr("Здесь все граждане могут общаться друг с другом.") }}</p></div></div>
+<main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><h1><i data-lucide="messages-square"></i> {{ tr("Чат") }}</h1></div></div>
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <div class="chat-messages" id="chatMessages" aria-live="polite">
 {% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}">
 <div class="chat-message-content"><div class="chat-message-head"><a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a><time class="chat-message-time">{{ item.created_at|dollania_date(true) }}</time></div>
 {% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
 </div>
-<form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName" aria-live="polite"></div><div class="chat-image-preview" id="chatImagePreview" hidden><img id="chatImagePreviewImage" alt="Предпросмотр прикрепляемого изображения"><button type="button" id="chatImageRemove" class="chat-image-remove"><i data-lucide="x"></i> Убрать</button></div></form>
+<form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="2" placeholder="{{ tr('Напишите сообщение...') }}" aria-label="{{ tr('Текст сообщения') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small class="chat-compose-hint">До 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName" aria-live="polite"></div><div class="chat-image-preview" id="chatImagePreview" hidden><img id="chatImagePreviewImage" alt="Предпросмотр прикрепляемого изображения"><button type="button" id="chatImageRemove" class="chat-image-remove"><i data-lucide="x"></i> Убрать</button></div></form>
 </section></main>
 <script>
 (() => {
   const box = document.getElementById('chatMessages');
   let lastId = Math.max(0, ...Array.from(box.querySelectorAll('[data-message-id]')).map(el => Number(el.dataset.messageId)));
+  box.scrollTop = box.scrollHeight;
   const makeAvatar = item => {
     if (item.avatar_url) { const img = document.createElement('img'); img.className = 'chat-avatar'; img.src = item.avatar_url; img.alt = ''; return img; }
     const span = document.createElement('span'); span.className = 'chat-avatar chat-avatar-fallback'; span.textContent = (item.name || item.username || '?').slice(0,1).toUpperCase(); return span;
@@ -23,6 +24,7 @@
       const response = await fetch('/chat/messages?after=' + lastId, {headers: {'Accept': 'application/json'}});
       if (!response.ok) return;
       const items = await response.json();
+      const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
       for (const item of items) {
         const article = document.createElement('article'); article.className = 'chat-message'; article.dataset.messageId = item.id;
         const content = document.createElement('div'); content.className = 'chat-message-content';
@@ -39,10 +41,22 @@
         const empty = document.getElementById('chatEmpty'); if (empty) empty.remove();
         box.append(article); lastId = Math.max(lastId, Number(item.id));
       }
-      if (items.length) box.scrollTop = box.scrollHeight;
+      if (items.length && wasNearBottom) box.scrollTop = box.scrollHeight;
     } catch (_) {}
   }
   setInterval(poll, 4000);
+  const messageInput = document.querySelector('.chat-form textarea');
+  const fitInput = () => {
+    messageInput.style.height = 'auto';
+    messageInput.style.height = Math.min(messageInput.scrollHeight, 112) + 'px';
+  };
+  messageInput.addEventListener('input', fitInput);
+  messageInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      messageInput.form.requestSubmit();
+    }
+  });
   const picker = document.querySelector('.chat-image-picker input');
   const label = document.getElementById('chatImageName');
   const preview = document.getElementById('chatImagePreview');
