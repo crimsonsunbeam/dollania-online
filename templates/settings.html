@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ tr('Настройки') }} — Доллания Online</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr('← На главную') }}</a></div></header>
+<main class="container settings-container">
+<section class="panel settings-panel">
+<p class="eyebrow"><i data-lucide="sliders-horizontal"></i> {{ tr('ЛИЧНЫЙ КАБИНЕТ') }}</p>
+<h1><i data-lucide="settings"></i> {{ tr('Настройки') }}</h1>
+<p class="muted">{{ tr('Настройте язык интерфейса Dollania Online.') }}</p>
+<form method="post" class="settings-form">
+<label>{{ tr('Язык интерфейса') }}</label>
+<div class="language-choice">
+<label class="language-option"><input type="radio" name="language" value="ru" {% if language == 'ru' %}checked{% endif %}><span><b>Русский</b><small>{{ tr('Русский язык') }}</small></span><i data-lucide="languages"></i></label>
+<label class="language-option"><input type="radio" name="language" value="en" {% if language == 'en' %}checked{% endif %}><span><b>English</b><small>{{ tr('Английский язык') }}</small></span><i data-lucide="languages"></i></label>
+</div>
+<button class="primary" type="submit"><i data-lucide="save"></i> {{ tr('Сохранить настройки') }}</button>
+</form>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
+<a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><i data-lucide="house"></i><span>{{ tr('Главная') }}</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><i data-lucide="messages-square"></i><span>{{ tr('Чат') }}</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><i data-lucide="user-round"></i><span>{{ tr('Профиль') }}</span></a>
+<a class="bottom-nav-item active" href="{{ url_for('settings') }}"><i data-lucide="settings"></i><span>{{ tr('Настройки') }}</span></a>
+</nav>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script>
+</body></html>
