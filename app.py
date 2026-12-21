@@ -103,9 +103,11 @@ TRANSLATIONS = {
     "Ваш пароль": "Your password",
     "Войти": "Sign in",
     "Проверка безопасности": "Security check",
-    "Ответ на пример": "Answer to the question",
-    "Решите пример, чтобы подтвердить, что вы не робот.": "Solve the question to confirm you are not a robot.",
-    "Проверка не пройдена. Решите пример ещё раз.": "Verification failed. Please solve the question again.",
+    "Ответ на пример": "CAPTCHA answer",
+    "Введите символы с картинки": "Enter the characters shown in the image",
+    "Изображение проверки безопасности": "Security verification image",
+    "Решите пример, чтобы подтвердить, что вы не робот.": "Enter the characters in the image to verify that you are human.",
+    "Проверка не пройдена. Решите пример ещё раз.": "Verification failed. Please try the image again.",
     "Уже есть аккаунт?": "Already have an account?",
     "Ещё нет аккаунта?": "Don't have an account?",
     "ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства": "DOLLANIA ONLINE · The digital life of a united state",
@@ -469,7 +471,7 @@ def register():
     if request.method == "POST" and not verify_captcha(request.form.get("captcha_answer")):
         flash("Проверка не пройдена. Решите пример ещё раз.")
         issue_captcha()
-        return render_template("auth.html", mode="register", captcha_prompt=session["captcha_prompt"])
+        return render_template("auth.html", mode="register")
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         username = request.form.get("username", "").strip()
@@ -511,7 +513,7 @@ def register():
                 else:
                     flash("Этот адрес электронной почты уже зарегистрирован.")
     issue_captcha()
-    return render_template("auth.html", mode="register", captcha_prompt=session["captcha_prompt"])
+    return render_template("auth.html", mode="register")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -521,7 +523,7 @@ def login():
     if request.method == "POST" and not verify_captcha(request.form.get("captcha_answer")):
         flash("Проверка не пройдена. Решите пример ещё раз.")
         issue_captcha()
-        return render_template("auth.html", mode="login", captcha_prompt=session["captcha_prompt"])
+        return render_template("auth.html", mode="login")
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
@@ -535,7 +537,7 @@ def login():
             return redirect(url_for("dashboard"))
         flash("Неверный логин или электронная почта либо пароль.")
     issue_captcha()
-    return render_template("auth.html", mode="login", captcha_prompt=session["captcha_prompt"])
+    return render_template("auth.html", mode="login")
 
 
 @app.post("/logout")
