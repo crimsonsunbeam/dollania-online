@@ -663,6 +663,11 @@ def avatar(username):
     return response
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="icons/dollania.svg"))
+
+
 @app.get("/sw.js")
 def service_worker():
     response = app.send_static_file("sw.js")
