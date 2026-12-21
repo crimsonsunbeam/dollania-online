@@ -1,6 +1,5 @@
 import os
 import re
-import sqlite3
 import libsql
 from io import BytesIO
 from datetime import datetime, timezone
@@ -19,10 +18,49 @@ if not TURSO_DATABASE_URL or not TURSO_AUTH_TOKEN:
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 + 256 * 1024
 
 
+class DBRow(dict):
+    pass
+
+
+class DBCursor:
+    def __init__(self, cursor):
+        self.cursor = cursor
+        self.columns = [column[0] for column in (cursor.description or [])]
+
+    def _convert(self, row):
+        return DBRow(zip(self.columns, row)) if row is not None else None
+
+    def fetchone(self):
+        return self._convert(self.cursor.fetchone())
+
+    def fetchall(self):
+        return [self._convert(row) for row in self.cursor.fetchall()]
+
+    def __getattr__(self, name):
+        return getattr(self.cursor, name)
+
+
+class DBConnection:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, sql, parameters=()):
+        return DBCursor(self.connection.execute(sql, parameters))
+
+    def commit(self):
+        return self.connection.commit()
+
+    def rollback(self):
+        return self.connection.rollback()
+
+    def close(self):
+        return self.connection.close()
+
+
 def get_db():
     if "db" not in g:
-        g.db = libsql.connect(database=TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
-        g.db.row_factory = sqlite3.Row
+        connection = libsql.connect(database=TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
+        g.db = DBConnection(connection)
     return g.db
 
 
@@ -153,7 +191,7 @@ def register():
                 session["user_id"] = cur.fetchone()["id"]
                 flash("Гражданство Доллании успешно оформлено!")
                 return redirect(url_for("dashboard"))
-            except sqlite3.IntegrityError:
+            except Exception:
                 db.rollback()
                 existing = db.execute(
                     "SELECT username, email FROM users WHERE LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)",
