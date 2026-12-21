@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar"><a class="brand" href="/dashboard"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a><div class="user-area"><a class="back-link" href="/dashboard"><i data-lucide="arrow-left"></i> {{ tr("На главную") }}</a></div></header>
-<main class="container profile-container">
+<main class="container profile-container">\n{% with messages = get_flashed_messages() %}{% if messages %}<div class="messages profile-flash">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <section class="panel profile-card">
 <div class="profile-avatar-wrap">{% if person.avatar_mime %}<img class="profile-avatar" src="{{ url_for('avatar', username=person.username) }}" alt="Аватар {{ person.username }}">{% else %}<div class="profile-avatar profile-avatar-fallback">{{ (person.name or person.username)[0]|upper }}</div>{% endif %}</div>
 <div class="profile-main"><p class="eyebrow">{{ tr("ГРАЖДАНИН ДОЛЛАНИИ") }}</p><h1>{{ person.name or person.username }}</h1><p class="profile-username">@{{ person.username }}</p><p class="profile-bio">{{ person.bio or tr("Этот гражданин пока ничего не рассказал о себе.") }}</p>
