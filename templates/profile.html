@@ -7,4 +7,8 @@
 {% if is_owner %}<a class="profile-edit" href="{{ url_for('edit_profile') }}">Редактировать профиль</a>{% endif %}</div>
 </section>
 <section class="stats profile-stats"><article><span>Статус</span><strong class="profile-stat-text">{{ person.role|capitalize }}</strong></article><article><span>На счету</span><strong>{{ "{:,}".format(person.balance).replace(",", " ") }} <small>DVCU</small></strong></article><article><span>Благополучие</span><strong>{{ person.happiness }}<small>/100</small></strong></article><article><span>С нами с</span><strong class="profile-stat-text">{{ person.created_at[:10] }}</strong></article></section>
-</main></body></html>
+</main><nav class="bottom-nav" aria-label="Основная навигация">
+<a class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span><span>Главная</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['chat', 'chat_messages'] %}active{% endif %}" href="{{ url_for('chat') }}"><span class="nav-icon">▤</span><span>Чат</span></a>
+<a class="bottom-nav-item {% if request.endpoint in ['profile', 'edit_profile'] %}active{% endif %}" href="{{ url_for('profile', username=current_user.username) }}"><span class="nav-icon">♙</span><span>Профиль</span></a>
+</nav></body></html>
