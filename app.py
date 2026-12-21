@@ -629,7 +629,7 @@ def forgot_password():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         user = None
-        if email and re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email):
+        if email and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
             user = get_db().execute(
                 "SELECT id, email FROM users WHERE LOWER(email)=LOWER(?)",
                 (email,)
