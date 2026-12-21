@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,8 +8,8 @@
 </head>
 <body class="auth-page">
 <main class="auth-card">
-  <a class="brand" href="/">ДОЛЛАНИЯ<span>ONLINE</span></a>
-  <p class="eyebrow">ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО</p>
+  <a class="brand" href="/"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a>
+  <p class="eyebrow">{{ tr("ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО") }}</p>
   <h1>{{ 'Станьте гражданином' if mode == 'register' else 'С возвращением' }}</h1>
   <p class="muted">{{ 'Создайте аккаунт, чтобы начать свою историю в Доллании.' if mode == 'register' else 'Войдите по логину или электронной почте.' }}</p>
 
@@ -19,37 +19,37 @@
 
   <form method="post">
     {% if mode == 'register' %}
-      <label>Ваше имя
+      <label>{{ tr("Ваше имя") }}
         <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="Как вас будут видеть граждане">
       </label>
-      <label>Логин
+      <label>{{ tr("Логин") }}
         <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Только латинские буквы, цифры и _" required autocomplete="username" placeholder="Например, citizen_01">
       </label>
-      <label>Электронная почта
+      <label>{{ tr("Электронная почта") }}
         <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
       </label>
-      <label>Пароль
+      <label>{{ tr("Пароль") }}
         <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="Не менее 8 символов">
       </label>
-      <label>Повторите пароль
+      <label>{{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="Введите пароль ещё раз">
       </label>
-      <button class="primary" type="submit">Зарегистрироваться</button>
+      <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
     {% else %}
-      <label>Логин или электронная почта
+      <label>{{ tr("Логин или электронная почта") }}
         <input name="identifier" type="text" required autocomplete="username" placeholder="Ваш логин или name@example.com">
       </label>
-      <label>Пароль
+      <label>{{ tr("Пароль") }}
         <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
       </label>
-      <button class="primary" type="submit">Войти</button>
+      <button class="primary" type="submit">{{ tr("Войти") }}</button>
     {% endif %}
   </form>
 
   <p class="switch">{{ 'Уже есть аккаунт?' if mode == 'register' else 'Ещё нет аккаунта?' }}
     <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Войти' if mode == 'register' else 'Регистрация' }}</a>
   </p>
-  <p class="tiny">ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства</p>
+  <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
-</body>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script></body>
 </html>
