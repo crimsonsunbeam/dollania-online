@@ -77,9 +77,9 @@ def init_db():
     """)
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
-    db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING ON CONFLICT (id) DO NOTHING")
-    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',%s) ON CONFLICT (id) DO NOTHING ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
-    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Начинается создание единого виртуального государства. Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',%s) ON CONFLICT (id) DO NOTHING ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING")
+    db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Доллания — единое виртуальное государство. Каждый зарегистрированный участник становится гражданином.','active',%s) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
+    db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Начинается создание единого виртуального государства. Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',%s) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
     db.commit()
 
 @app.before_request
@@ -172,7 +172,7 @@ def login():
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
         user = get_db().execute(
-            "SELECT * FROM users WHERE username=%s OR email=%s",
+            "SELECT * FROM users WHERE LOWER(username)=LOWER(%s) OR LOWER(email)=LOWER(%s)",
             (identifier, identifier)
         ).fetchone()
         if user and check_password_hash(user["password_hash"], password):
@@ -205,7 +205,7 @@ def dashboard():
 @login_required
 def profile(username):
     person = get_db().execute(
-        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE username=%s",
+        "SELECT id, username, name, bio, avatar_mime, role, created_at, balance, happiness FROM users WHERE LOWER(username)=LOWER(%s)",
         (username,)
     ).fetchone()
     if person is None:
