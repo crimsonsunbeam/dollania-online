@@ -270,7 +270,10 @@ def verify_captcha(submitted_answer):
     answer = (submitted_answer or "").strip()
     digest = hashlib.sha256((token + ":" + answer).encode("utf-8")).hexdigest()
     return hmac.compare_digest(digest, row["answer_hash"])
-\n\ndef init_db():
+
+
+
+def init_db():
     db = get_db()
     db.execute("""
     CREATE TABLE IF NOT EXISTS users (
