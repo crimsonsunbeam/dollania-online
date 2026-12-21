@@ -1,1 +1,6 @@
-PLACEHOLDER
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Эмблема Доллании">
+  <rect width="512" height="170.667" fill="#000000"/>
+  <rect y="170.667" width="512" height="170.666" fill="#1b1b70"/>
+  <rect y="341.333" width="512" height="170.667" fill="#4169e1"/>
+  <path fill="#fff" fill-rule="evenodd" d="M126 104H264C365 104 421 169 421 256S365 408 264 408H126Q119 408 119 400V112Q119 104 126 104ZM198 176V336H260C315 336 350 306 350 256S315 176 260 176Z"/>
+</svg>
