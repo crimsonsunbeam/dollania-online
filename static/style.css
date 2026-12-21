@@ -308,3 +308,46 @@ body.modal-open{overflow:hidden}
     width:92% !important;
   }
 }
+
+
+/* Enforce compact circular avatars to the left of each chat message */
+.chat-messages .chat-message{
+  display:grid !important;
+  grid-template-columns:30px minmax(0,1fr) !important;
+  align-items:start !important;
+  gap:10px !important;
+  width:100% !important;
+}
+.chat-messages .chat-avatar-link{
+  display:block !important;
+  width:30px !important;
+  height:30px !important;
+  min-width:30px !important;
+  margin:8px 0 0 !important;
+  overflow:hidden !important;
+  border-radius:50% !important;
+}
+.chat-messages .chat-avatar,
+.chat-messages img.chat-avatar{
+  display:block !important;
+  width:30px !important;
+  height:30px !important;
+  min-width:30px !important;
+  max-width:30px !important;
+  min-height:30px !important;
+  max-height:30px !important;
+  aspect-ratio:1 / 1 !important;
+  object-fit:cover !important;
+  border-radius:50% !important;
+}
+.chat-messages .chat-message-content{min-width:0 !important}
+.chat-messages .chat-author small{display:none !important}
+@media(max-width:700px){
+  .chat-messages .chat-message{grid-template-columns:27px minmax(0,1fr) !important;gap:8px !important}
+  .chat-messages .chat-avatar-link,
+  .chat-messages .chat-avatar,
+  .chat-messages img.chat-avatar{
+    width:27px !important;height:27px !important;min-width:27px !important;max-width:27px !important;
+    min-height:27px !important;max-height:27px !important;
+  }
+}
