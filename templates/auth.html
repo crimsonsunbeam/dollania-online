@@ -19,19 +19,19 @@
 
   <form method="post">
     {% if mode == 'register' %}
-      <label>{{ tr("Ваше имя") }}
+      <label><i data-lucide="user-round"></i> {{ tr("Ваше имя") }}
         <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="{{ tr('Как вас будут видеть граждане') }}">
       </label>
-      <label>{{ tr("Логин") }}
+      <label><i data-lucide="at-sign"></i> {{ tr("Логин") }}
         <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="{{ tr('Только латинские буквы, цифры и _') }}" required autocomplete="username" placeholder="{{ tr('Например, citizen_01') }}">
       </label>
-      <label>{{ tr("Электронная почта") }}
+      <label><i data-lucide="mail"></i> {{ tr("Электронная почта") }}
         <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
       </label>
-      <label>{{ tr("Пароль") }}
+      <label><i data-lucide="lock"></i> {{ tr("Пароль") }}
         <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Не менее 8 символов') }}">
       </label>
-      <label>{{ tr("Повторите пароль") }}
+      <label><i data-lucide="lock-keyhole"></i> {{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
