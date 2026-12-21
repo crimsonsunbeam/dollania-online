@@ -3,41 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ 'Регистрация' if mode == 'register' else 'Вход' }} — Доллания</title>
+  <title>{{ tr('Регистрация') if mode == 'register' else tr('Вход') }} — Доллания</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="auth-page">
 <main class="auth-card">
   <a class="brand" href="/"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a>
   <p class="eyebrow">{{ tr("ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО") }}</p>
-  <h1>{{ 'Станьте гражданином' if mode == 'register' else 'С возвращением' }}</h1>
-  <p class="muted">{{ 'Создайте аккаунт, чтобы начать свою историю в Доллании.' if mode == 'register' else 'Войдите по логину или электронной почте.' }}</p>
+  <h1>{{ tr('Станьте гражданином') if mode == 'register' else tr('С возвращением') }}</h1>
+  <p class="muted">{{ tr('Создайте аккаунт, чтобы начать свою историю в Доллании.') if mode == 'register' else tr('Войдите по логину или электронной почте.') }}</p>
 
   {% with messages = get_flashed_messages() %}
-    {% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}
   {% endwith %}
 
   <form method="post">
     {% if mode == 'register' %}
       <label>{{ tr("Ваше имя") }}
-        <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="Как вас будут видеть граждане">
+        <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="{{ tr('Как вас будут видеть граждане') }}">
       </label>
       <label>{{ tr("Логин") }}
-        <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Только латинские буквы, цифры и _" required autocomplete="username" placeholder="Например, citizen_01">
+        <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="{{ tr('Только латинские буквы, цифры и _') }}" required autocomplete="username" placeholder="{{ tr('Например, citizen_01') }}">
       </label>
       <label>{{ tr("Электронная почта") }}
         <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
       </label>
       <label>{{ tr("Пароль") }}
-        <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="Не менее 8 символов">
+        <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Не менее 8 символов') }}">
       </label>
       <label>{{ tr("Повторите пароль") }}
-        <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="Введите пароль ещё раз">
+        <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
     {% else %}
       <label>{{ tr("Логин или электронная почта") }}
-        <input name="identifier" type="text" required autocomplete="username" placeholder="Ваш логин или name@example.com">
+        <input name="identifier" type="text" required autocomplete="username" placeholder="{{ tr('Ваш логин или name@example.com') }}">
       </label>
       <label>{{ tr("Пароль") }}
         <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
@@ -46,8 +46,8 @@
     {% endif %}
   </form>
 
-  <p class="switch">{{ 'Уже есть аккаунт?' if mode == 'register' else 'Ещё нет аккаунта?' }}
-    <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Войти' if mode == 'register' else 'Регистрация' }}</a>
+  <p class="switch">{{ tr('Уже есть аккаунт?') if mode == 'register' else tr('Ещё нет аккаунта?') }}
+    <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ tr('Войти') if mode == 'register' else tr('Регистрация') }}</a>
   </p>
   <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
