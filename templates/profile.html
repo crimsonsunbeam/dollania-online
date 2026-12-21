@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания">
 <link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png">
-<title>{{ person.name or person.username }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261221-layout-fix2">
+<title>{{ person.name or person.username }} — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261221-chat-polish1">
 </head>
 <body>
 <header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a></header>
@@ -25,7 +25,7 @@
 </section>
 {% if is_owner %}
 <section class="account-actions">
-  <form method="post" action="{{ url_for('logout') }}"><button class="danger-button profile-logout" type="submit"><i data-lucide="log-out"></i> {{ tr("Выйти из аккаунта") }}</button></form>
+  <form method="post" action="{{ url_for('logout') }}" onsubmit="return window.confirm('Вы действительно хотите выйти из аккаунта?')"><button class="danger-button profile-logout" type="submit"><i data-lucide="log-out"></i> {{ tr("Выйти из аккаунта") }}</button></form>
   <div class="account-delete-area"><button class="danger-button account-delete-open" type="button" id="openDeleteAccount"><i data-lucide="user-x"></i> {{ tr("Удаление аккаунта") }}</button></div>
 </section>
 <div class="delete-modal" id="deleteAccountModal" hidden>
