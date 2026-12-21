@@ -19,24 +19,24 @@
 
   <form method="post">
     {% if mode == 'register' %}
-      <label><i data-lucide="user-round"></i> {{ tr("Ваше имя") }}
+      <label>{{ tr("Ваше имя") }}
         <input name="name" type="text" minlength="1" maxlength="50" required autocomplete="name" placeholder="{{ tr('Как вас будут видеть граждане') }}">
       </label>
-      <label><i data-lucide="at-sign"></i> {{ tr("Логин") }}
+      <label>{{ tr("Логин") }}
         <input name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="{{ tr('Только латинские буквы, цифры и _') }}" required autocomplete="username" placeholder="{{ tr('Например, citizen_01') }}">
       </label>
-      <label><i data-lucide="mail"></i> {{ tr("Электронная почта") }}
+      <label>{{ tr("Электронная почта") }}
         <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
       </label>
-      <label><i data-lucide="lock"></i> {{ tr("Пароль") }}
+      <label>{{ tr("Пароль") }}
         <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Не менее 8 символов') }}">
       </label>
-      <label><i data-lucide="lock-keyhole"></i> {{ tr("Повторите пароль") }}
+      <label>{{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
       <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
-        <span class="captcha-question">{{ captcha_prompt }}</span>
-        <input name="captcha_answer" type="number" inputmode="numeric" required autocomplete="off" placeholder="{{ tr('Ответ на пример') }}">
+        <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
+        <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
         <small class="field-hint">{{ tr("Решите пример, чтобы подтвердить, что вы не робот.") }}</small>
       </label>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
@@ -61,5 +61,5 @@
   </p>
   <p class="tiny">{{ tr("ДОЛЛАНИЯ ONLINE · Цифровая жизнь единого государства") }}</p>
 </main>
-<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><meta name="theme-color" content="#0b1018">\n<script src="/static/pwa.js" defer></script></body>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script>lucide.createIcons();</script><script src="/static/pwa.js" defer></script></body>
 </html>
