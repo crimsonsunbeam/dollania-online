@@ -8,7 +8,7 @@
 </head>
 <body class="auth-page">
 <main class="auth-card">
-  <a class="brand" href="/"><i data-lucide="landmark" class="brand-icon"></i>ДОЛЛАНИЯ<span>ONLINE</span></a>
+  <a class="brand brand-mark" href="/" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a>
   <p class="eyebrow">{{ tr("ЕДИНОЕ ВИРТУАЛЬНОЕ ГОСУДАРСТВО") }}</p>
   <h1>{{ tr('Станьте гражданином') if mode == 'register' else tr('С возвращением') }}</h1>
   <p class="muted">{{ tr('Создайте аккаунт, чтобы начать свою историю в Доллании.') if mode == 'register' else tr('Войдите по логину или электронной почте.') }}</p>
@@ -34,29 +34,26 @@
       <label><i data-lucide="lock-keyhole"></i> {{ tr("Повторите пароль") }}
         <input name="password_confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="{{ tr('Введите пароль ещё раз') }}">
       </label>
-      <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
+      <div class="captcha-label">
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
-        <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
+        <button class="captcha-refresh" type="button" aria-label="Обновить CAPTCHA"><i data-lucide="refresh-cw"></i> Обновить</button>
         <span class="captcha-refresh-status" aria-live="polite"></span>
-        <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
-        <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
-      </label>
+        <input name="captcha_answer" type="text" aria-label="{{ tr('Ответ на пример') }}" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
+      </div>
       <button class="primary" type="submit">{{ tr("Зарегистрироваться") }}</button>
     {% else %}
       <label><i data-lucide="user-round"></i> {{ tr("Логин или электронная почта") }}
         <input name="identifier" type="text" required autocomplete="username" placeholder="{{ tr('Ваш логин или name@example.com') }}">
       </label>
-      <label>{{ tr("Пароль") }}
+      <label><i data-lucide="lock"></i> {{ tr("Пароль") }}
         <input name="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
       </label>
-      <p class="switch"><a href="{{ url_for('forgot_password') }}">{{ tr('Забыли пароль?') }}</a></p>
-      <label class="captcha-label"><i data-lucide="shield-check"></i> {{ tr("Проверка безопасности") }}
+      <div class="captcha-label">
         <img class="captcha-image" src="{{ url_for('captcha_image') }}" alt="{{ tr('Изображение проверки безопасности') }}" width="220" height="76">
-        <button class="captcha-refresh" type="button" aria-label="{{ tr('Обновить изображение CAPTCHA') }}"><i data-lucide="refresh-cw"></i> {{ tr('Другая картинка') }}</button>
+        <button class="captcha-refresh" type="button" aria-label="Обновить CAPTCHA"><i data-lucide="refresh-cw"></i> Обновить</button>
         <span class="captcha-refresh-status" aria-live="polite"></span>
-        <input name="captcha_answer" type="text" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
-        <small class="field-hint">{{ tr("Введите символы с изображения, чтобы подтвердить, что вы не робот.") }}</small>
-      </label>
+        <input name="captcha_answer" type="text" aria-label="{{ tr('Ответ на пример') }}" inputmode="text" minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocapitalize="characters" spellcheck="false" required autocomplete="off" placeholder="{{ tr('Введите символы с картинки') }}">
+      </div>
       <button class="primary" type="submit">{{ tr("Войти") }}</button>
     {% endif %}
   </form>
