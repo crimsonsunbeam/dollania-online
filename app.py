@@ -482,9 +482,9 @@ def init_db():
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email)) WHERE email IS NOT NULL AND email <> ''")
     db.execute("INSERT INTO state (id, treasury, population, name, motto) VALUES (1, 10000, 0, 'Доллания', 'Государство, которое мы строим вместе') ON CONFLICT (id) DO NOTHING")
     db.execute("INSERT INTO laws (id,title,body,status,created_at) VALUES (1,'Основы Доллании','Каждый зарегистрированный участник становится гражданином Доллании.','active',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
-    db.execute("UPDATE laws SET body='Каждый зарегистрированный участник становится гражданином Доллании.' WHERE id=1 AND body LIKE '%единое виртуальное государство%'")
+    db.execute("UPDATE laws SET body='Каждый зарегистрированный участник становится гражданином Доллании.' WHERE id=1")
     db.execute("INSERT INTO news (id,title,body,created_at) VALUES (1,'Добро пожаловать в Долланию','Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.',?) ON CONFLICT (id) DO NOTHING", (datetime.now(timezone.utc).isoformat(),))
-    db.execute("UPDATE news SET body='Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.' WHERE id=1 AND body LIKE '%единое виртуальное государство%'")
+    db.execute("UPDATE news SET body='Зарегистрируйтесь, чтобы получить гражданство и участвовать в жизни страны.' WHERE id=1")
     db.commit()
 
 @app.before_request
