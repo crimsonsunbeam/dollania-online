@@ -1,15 +1,14 @@
 <!doctype html>
-<html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png"><title>Общий чат — Доллания</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261221-layout-fix2"></head>
+<html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Доллания"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icons/dollania.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/pwa-icon/180.png"><title>Чат — Доллания Online</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261221-chat-polish1"></head>
 <body><header class="topbar"><a class="brand brand-mark" href="/dashboard" aria-label="Доллания Online"><span class="brand-main">ДОЛЛАНИЯ</span><span class="brand-sub">ONLINE</span></a></header>
-<main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><p class="eyebrow">{{ tr("ОБЩЕСТВО") }}</p><h1><i data-lucide="messages-square"></i> {{ tr("Общий чат Доллании") }}</h1><p class="chat-subtitle">{{ tr("Здесь все граждане могут общаться друг с другом.") }}</p></div><span class="status"><i data-lucide="radio"></i> {{ tr("Общий чат") }}</span></div>
+<main class="container chat-container"><section class="panel chat-panel"><div class="panel-head"><div><p class="eyebrow">{{ tr("ОБЩЕСТВО") }}</p><h1><i data-lucide="messages-square"></i> {{ tr("Чат") }}</h1><p class="chat-subtitle">{{ tr("Здесь все граждане могут общаться друг с другом.") }}</p></div></div>
 {% with messages = get_flashed_messages() %}{% if messages %}<div class="messages">{% for message in messages %}<p>{{ tr(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 <div class="chat-messages" id="chatMessages" aria-live="polite">
 {% for item in messages %}<article class="chat-message" data-message-id="{{ item.id }}">
-<a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a>
-<div class="chat-message-content"><div class="chat-message-head"><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a><time>{{ item.created_at|dollania_date(true) }}</time></div>
-{% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
+<div class="chat-message-content"><div class="chat-message-head"><a class="chat-avatar-link" href="{{ url_for('profile', username=item.username) }}" aria-label="Профиль {{ item.username }}">{% if item.avatar_mime %}<img class="chat-avatar" src="{{ url_for('avatar', username=item.username) }}" alt="">{% else %}<span class="chat-avatar chat-avatar-fallback">{{ (item.name or item.username)[0]|upper }}</span>{% endif %}</a><a class="chat-author" href="{{ url_for('profile', username=item.username) }}">{{ item.name or item.username }}</a></div>
+{% if item.message %}<p>{{ item.message }}</p>{% endif %}{% if item.image_mime %}<img class="chat-attachment" src="{{ url_for('chat_image', message_id=item.id) }}" alt="Изображение в сообщении" loading="lazy">{% endif %}</div><time class="chat-message-time">{{ item.created_at|dollania_date(true) }}</time></article>{% else %}<p class="chat-empty" id="chatEmpty">{{ tr("Пока сообщений нет. Начните разговор!") }}</p>{% endfor %}
 </div>
-<form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName"></div></form>
+<form class="chat-form" method="post" enctype="multipart/form-data"><textarea name="message" maxlength="500" rows="3" placeholder="{{ tr('Напишите сообщение...') }}"></textarea><div class="chat-form-bottom"><label class="chat-image-picker"><i data-lucide="image-plus"></i><span>Прикрепить картинку</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label><small>Текст до 500 символов · изображение до 2 МБ</small><button class="primary" type="submit"><i data-lucide="send"></i> {{ tr("Отправить") }}</button></div><div class="chat-image-name" id="chatImageName" aria-live="polite"></div><div class="chat-image-preview" id="chatImagePreview" hidden><img id="chatImagePreviewImage" alt="Предпросмотр прикрепляемого изображения"><button type="button" id="chatImageRemove" class="chat-image-remove"><i data-lucide="x"></i> Убрать</button></div></form>
 </section></main>
 <script>
 (() => {
@@ -26,17 +25,17 @@
       const items = await response.json();
       for (const item of items) {
         const article = document.createElement('article'); article.className = 'chat-message'; article.dataset.messageId = item.id;
-        const avatarLink = document.createElement('a'); avatarLink.className = 'chat-avatar-link'; avatarLink.href = '/profile/' + encodeURIComponent(item.username); avatarLink.setAttribute('aria-label', 'Профиль ' + item.username);
-        avatarLink.append(makeAvatar(item));
         const content = document.createElement('div'); content.className = 'chat-message-content';
         const head = document.createElement('div'); head.className = 'chat-message-head';
+        const avatarLink = document.createElement('a'); avatarLink.className = 'chat-avatar-link'; avatarLink.href = '/profile/' + encodeURIComponent(item.username); avatarLink.setAttribute('aria-label', 'Профиль ' + item.username);
+        avatarLink.append(makeAvatar(item));
         const link = document.createElement('a'); link.className = 'chat-author'; link.href = '/profile/' + encodeURIComponent(item.username);
         link.textContent = item.name || item.username;
-        const time = document.createElement('time'); time.textContent = item.created_at_display || (item.created_at || '').slice(0,16).replace('T',' ');
-        head.append(link,time); content.append(head);
+        const time = document.createElement('time'); time.className = 'chat-message-time'; time.textContent = item.created_at_display || (item.created_at || '').slice(0,16).replace('T',' ');
+        head.append(avatarLink,link); content.append(head);
         if (item.message) { const body = document.createElement('p'); body.textContent = item.message; content.append(body); }
         if (item.image_url) { const image = document.createElement('img'); image.className = 'chat-attachment'; image.src = item.image_url; image.alt = 'Изображение в сообщении'; image.loading = 'lazy'; content.append(image); }
-        article.append(avatarLink, content);
+        article.append(content, time);
         const empty = document.getElementById('chatEmpty'); if (empty) empty.remove();
         box.append(article); lastId = Math.max(lastId, Number(item.id));
       }
@@ -46,7 +45,28 @@
   setInterval(poll, 4000);
   const picker = document.querySelector('.chat-image-picker input');
   const label = document.getElementById('chatImageName');
-  picker.addEventListener('change', () => { label.textContent = picker.files.length ? picker.files[0].name : ''; });
+  const preview = document.getElementById('chatImagePreview');
+  const previewImage = document.getElementById('chatImagePreviewImage');
+  const removeImage = document.getElementById('chatImageRemove');
+  let previewUrl = null;
+  const clearImage = () => {
+    picker.value = '';
+    label.textContent = '';
+    preview.hidden = true;
+    previewImage.removeAttribute('src');
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  };
+  picker.addEventListener('change', () => {
+    const file = picker.files && picker.files[0];
+    if (!file) { clearImage(); return; }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    previewImage.src = previewUrl;
+    preview.hidden = false;
+    label.textContent = file.name + ' · ' + (file.size / 1024 / 1024).toFixed(2) + ' МБ';
+  });
+  removeImage.addEventListener('click', clearImage);
 })();
 </script>
 <nav class="bottom-nav" aria-label="{{ tr('Основная навигация') }}">
